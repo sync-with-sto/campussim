@@ -785,7 +785,7 @@
   function levelNeed(lv){return 1200 + (lv-1)*450;}
   const ACH_LEVEL_NAMES = ["\u672a\u89e3\u9501","\u9752\u94dc","\u767d\u94f6","\u9ec4\u91d1","\u94bb\u77f3","\u94c2\u91d1"];
   const ACH_LEVEL_TRIGGER_REQ = [1,3,6,10,15];
-  const ACH_LEVEL_EXP = [120,180,260,360,480];
+  
   const ACH_META = {
     study_runner:{name:"\u52e4\u5b66\u7b03\u884c",desc:"\u6301\u7eed\u8fdb\u884c\u5b66\u4e60\u7c7b\u884c\u52a8",icon:"\u5b66"},
     study_depth:{name:"\u5b66\u4e1a\u8fdb\u9636",desc:"\u5c06\u5b66\u4e1a\u503c\u63d0\u5347\u5230\u66f4\u9ad8\u9636\u6bb5",icon:"\u8fdb"},
@@ -880,9 +880,9 @@
     ensureStateShape();
     let id = ACH_META[idOrName] ? idOrName : (ACH_NAME_TO_ID[idOrName] || "");
     if(!id){
-      const raw=String(idOrName||"\u672a\u547d\u540d\u6210\u5c31").trim()||"\u672a\u547d\u540d\u6210\u5c31";
+      const raw=String(idOrName||"未命名成就").trim()||"未命名成就";
       id="legacy_"+raw.replace(/[^\w\u4e00-\u9fa5]+/g,"_");
-      if(!ACH_META[id]) ACH_META[id]={name:raw,desc:"\u5386\u53f2\u6210\u5c31",icon:"\u52cb"};
+      if(!ACH_META[id]) ACH_META[id]={name:raw,desc:"历史成就",icon:"勋"};
       ACH_NAME_TO_ID[raw]=id;
     }
 
@@ -891,6 +891,10 @@
     const beforeLevel=Math.max(0,Math.min(5,Number(levels[id]||0)));
     const beforeTrigger=Math.max(0,Number(triggerTotals[id]||0));
     const afterTrigger=beforeTrigger+1;
+
+    // 每次触发成就固定 +2 经验
+    addUserExp(2, `触发成就【${(ACH_META[id]&&ACH_META[id].name)||id}】${reason?`：${reason}`:""}`);
+
     triggerTotals[id]=afterTrigger;
     state.user.achTriggerCount=Math.max(0,Number(state.user.achTriggerCount||0))+1;
 
@@ -901,13 +905,8 @@
     }
 
     const meta=ACH_META[id]||{name:id,desc:""};
-    for(let lv=beforeLevel+1; lv<=targetLevel && lv<=5; lv++){
-      levels[id]=lv;
-      const exp=ACH_LEVEL_EXP[lv-1]||120;
-      const suffix=reason?`\uff1a${reason}`:"";
-      addUserExp(exp,`\u6210\u5c31\u3010${meta.name}\u3011\u5347\u7ea7\u81f3${medalByLevel(lv)}\uff08Lv.${lv}\uff09${suffix}`);
-      log(`\u6210\u5c31\u3010${meta.name}\u3011\u8fbe\u5230${medalByLevel(lv)}\uff08Lv.${lv}\uff09`,"good");
-    }
+    levels[id]=targetLevel;
+    log(`成就【${meta.name}】达到${medalByLevel(targetLevel)}（Lv.${targetLevel}）`,"good");
 
     syncAchievementSummary();
     return true;

@@ -519,7 +519,44 @@ app.get("/api/users/search", auth, (req, res) => {
     res.status(500).json({ ok: false, error: "SERVER_ERROR" });
   }
 });
+app.get("/api/rankings", auth, (req, res) => {
+  try {
+    const db = load();
 
+    const items = db.users.map((u) => {
+      const row = db.states[u.id];
+      const st = row && row.state ? row.state : {};
+      const su = st.user || {};
+
+      const level = Number(su.level || 0);
+      const exp = Number(su.exp || 0);
+
+      return {
+        userId: u.id,
+        uid: u.id,
+        username: u.username || "用户",
+        level,
+        exp,
+        updatedAt: row ? row.updatedAt : ""
+      };
+    });
+
+    // 排序：先 level，再 exp，再更新时间
+    items.sort((a, b) => {
+      if (b.level !== a.level) return b.level - a.level;
+      if (b.exp !== a.exp) return b.exp - a.exp;
+      return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
+    });
+
+    res.json({
+      ok: true,
+      items: items.slice(0, 100)
+    });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
 app.get("/api/friends", auth, (req, res) => {
   try {
     const db = load();

@@ -1347,68 +1347,34 @@
         if(!box) return;
 
         const u = (data && data.user) || {};
-        const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+        const today = new Date().toISOString().slice(0, 10);
 
         const signedToday = String(u.dailySignedDate || "") === today;
         const playedToday = String(u.dailyGameDoneDate || "") === today;
-        const achToday = Number(u.achTriggerCount || 0) > 0; // 目前后端无“今日成就”字段，先兜底
 
         const rewards = [
-          {
-            key: "signin",
-            title: "今日签到",
-            desc: signedToday ? "已领取签到奖励" : "每日首次登录可领取",
-            exp: 60,
-            done: signedToday
-          },
-          {
-            key: "daily_run",
-            title: "每日一局",
-            desc: playedToday ? "今日已完成一局" : "完成任意一局即可领取",
-            exp: 120,
-            done: playedToday
-          },
-          {
-            key: "ach_trigger",
-            title: "触发成就",
-            desc: achToday ? "已满足领取条件" : "今日触发任意成就即可领取",
-            exp: 80,
-            done: achToday
-          }
+          { title:"今日签到", desc: signedToday ? "今日已完成" : "今日未完成", done:signedToday },
+          { title:"每日一局", desc: playedToday ? "今日已完成" : "今日未完成", done:playedToday }
         ];
 
-        const doneList = rewards.filter(r => r.done);
-        const todoList = rewards.filter(r => !r.done);
-        const total = doneList.reduce((s, r)=> s + r.exp, 0);
-
-        const renderRow = (r) => `
-          <div class="reward-item ${r.done ? "done" : ""}">
-            <div class="reward-left">
-              <div class="reward-title">${escapeHtml(r.title)}</div>
-              <div class="reward-desc">${escapeHtml(r.desc)}</div>
-            </div>
-            <span class="reward-exp">EXP +${r.exp}</span>
-          </div>
-        `;
-
+        const done = rewards.filter(r=>r.done).length;
         box.innerHTML = `
-          <div class="item" style="background:#f0fdf4;border-color:#bbf7d0;">
+          <div class="item" style="background:#f8fafc;">
             <div class="item-left">
-              <div class="item-title">已获得奖励（${doneList.length}）</div>
-              <div class="item-desc">今日累计 EXP +${total}</div>
+              <div class="item-title">今日进度</div>
+              <div class="item-desc">已完成 ${done}/${rewards.length}</div>
             </div>
-            <span class="tag">已完成</span>
+            <span class="tag">状态</span>
           </div>
-          ${doneList.length ? doneList.map(renderRow).join("") : `<div class="empty">今天还没有获得奖励</div>`}
-
-          <div class="item" style="margin-top:6px;background:#fffbeb;border-color:#fde68a;">
-            <div class="item-left">
-              <div class="item-title">等待获得（${todoList.length}）</div>
-              <div class="item-desc">完成对应条件后自动计入</div>
+          ${rewards.map(r=>`
+            <div class="reward-item ${r.done ? "done" : ""}">
+              <div class="reward-left">
+                <div class="reward-title">${escapeHtml(r.title)}</div>
+                <div class="reward-desc">${escapeHtml(r.desc)}</div>
+              </div>
+              <span class="tag">${r.done ? "已完成" : "未完成"}</span>
             </div>
-            <span class="tag">进行中</span>
-          </div>
-          ${todoList.length ? todoList.map(renderRow).join("") : `<div class="empty">今日奖励已全部拿满 🎉</div>`}
+          `).join("")}
         `;
       }
       function renderFriends(){
@@ -1465,28 +1431,35 @@
         }
         box.innerHTML = rows.join("");
       }
-
-      function renderRank(username, data){
+      async function loadRankings(){
         const box = $("rankList");
-        const user = (data && data.user) || {};
-        const level = Number(user.level || 0);
-        const exp = Number(user.exp || 0);
-        const selfScore = level * 10000 + exp;
-        const rivals = [
-          {name:"\u6821\u56ed\u5b66\u9738", score:selfScore + 1200},
-          {name:"\u793e\u56e2\u8fbe\u4eba", score:selfScore + 450},
-          {name:username, score:selfScore},
-          {name:"\u591c\u8dd1\u9009\u624b", score:Math.max(0, selfScore - 380)},
-          {name:"\u56fe\u4e66\u9986\u5e38\u5ba2", score:Math.max(0, selfScore - 920)}
-        ];
-        rivals.sort((a,b)=>b.score-a.score);
-        box.innerHTML = rivals.map((r, i) => {
-          const lv = Math.floor(r.score / 10000);
-          const ex = r.score % 10000;
-          return `<div class="rank-item"><div class="rank-no ${i===0?"top1":i===1?"top2":i===2?"top3":""}">#${i+1}</div><div><div class="item-title">${r.name}</div><div class="item-desc">Lv.${lv} \u00b7 ${ex} EXP</div></div><span class="tag">\u6392\u540d</span></div>`;
-        }).join("");
+        try{
+          const payload = await api("/rankings");
+          const rows = Array.isArray(payload.items) ? payload.items : [];
+          renderRankFromServer(rows);
+        }catch(_){
+          if(box) box.innerHTML = '<div class="empty">排行榜加载失败</div>';
+        }
       }
 
+      function renderRankFromServer(rows){
+        const box = $("rankList");
+        if(!box) return;
+        if(!rows.length){
+          box.innerHTML = '<div class="empty">暂无排行榜数据</div>';
+          return;
+        }
+        box.innerHTML = rows.map((r, i)=>`
+          <div class="rank-item">
+            <div class="rank-no ${i===0?"top1":i===1?"top2":i===2?"top3":""}">#${i+1}</div>
+            <div>
+              <div class="item-title">${escapeHtml(r.username || "用户")}</div>
+              <div class="item-desc">Lv.${Number(r.level||0)} · ${Number(r.exp||0)} EXP</div>
+            </div>
+            <span class="tag">排名</span>
+          </div>
+        `).join("");
+      }
       function initTabs(){
         const map = {
           overview: { title:"\u57fa\u672c\u4fe1\u606f", desc:"\u67e5\u770b\u5f53\u524d\u8d26\u53f7\u7684\u57fa\u7840\u4fe1\u606f\u3001\u6210\u957f\u8fdb\u5ea6\u4e0e\u6e38\u620f\u7edf\u8ba1\u3002" },
@@ -1568,7 +1541,7 @@
           renderEndings((cachedData.user || {}));
           renderDailyRewards(cachedData);
           renderFriends();
-          renderRank(fallbackName, cachedData);
+          loadRankings();
         }
 
         const token = getToken();
@@ -1620,7 +1593,7 @@
         renderEndings((data.user || {}));
         renderDailyRewards(data);
         renderFriends();
-        renderRank(uname, data);
+        loadRankings();
 
         const searchBtn = $("friendSearchBtn");
         const searchInput = $("friendSearchInput");
@@ -1628,6 +1601,7 @@
         if(searchInput) searchInput.addEventListener("keydown", (e)=>{ if(e.key === "Enter") doFriendSearch(); });
 
         await refreshSocialArea();
+        await loadRankings();
         startSocialRefreshPolling();
 
         try{
