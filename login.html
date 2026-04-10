@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校园模拟器 - 登录 / 注册</title>
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#fff; --line:#e8ecf3; --text:#1f2937;
+      --muted:#6b7280; --pri:#4f46e5; --good:#16a34a; --bad:#dc2626; --warn:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;background:var(--bg);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      color:var(--text);
+      min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px;
+    }
+    .wrap{width:min(980px,100%); display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+    .card{
+      background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px;
+      box-shadow:0 6px 20px rgba(79,70,229,.06);
+    }
+    h1{font-size:20px; margin:0 0 8px}
+    h2{font-size:16px; margin:0 0 10px}
+    .small{font-size:12px; color:var(--muted)}
+    .logo{
+      display:inline-flex; align-items:center; gap:8px; font-weight:800; color:#312e81;
+      background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; padding:6px 10px; margin-bottom:8px;
+    }
+    .hr{border:none; border-top:1px solid var(--line); margin:12px 0;}
+    .form{display:grid; gap:10px;}
+    label{font-size:13px; color:#374151; display:block; margin-bottom:4px;}
+    input{
+      width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px;
+      outline:none; background:#fff;
+    }
+    input:focus{border-color:#c7d2fe; box-shadow:0 0 0 3px rgba(99,102,241,.12);}
+    .row{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+    .check{display:flex; align-items:center; gap:6px; font-size:13px; color:#374151;}
+    .check input{width:auto; padding:0;}
+    button{
+      border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 12px;
+      cursor:pointer; font-size:14px;
+    }
+    button:hover{border-color:#c7d2fe}
+    button.primary{background:var(--pri); color:#fff; border-color:var(--pri); font-weight:700;}
+    .msg{font-size:13px; padding:8px 10px; border-radius:10px; display:none;}
+    .msg.good{display:block; background:#ecfdf3; border:1px solid #bbf7d0; color:#166534;}
+    .msg.bad{display:block; background:#fef2f2; border:1px solid #fecaca; color:#991b1b;}
+    .tabs{display:flex; gap:8px; margin:10px 0 12px;}
+    .tab{flex:1; text-align:center; font-weight:600;}
+    .tab.active{background:#eef2ff; border-color:#c7d2fe; color:#312e81;}
+    .hidden{display:none;}
+    .tips{font-size:14px; color:var(--muted); line-height:1.8;}
+    @media (max-width:900px){ .wrap{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <div class="logo">🎓 校园模拟器 账号中心</div>
+      <h1>欢迎回来</h1>
+      <div class="small">登录后进入你的校园生活</div>
+      <hr class="hr">
+
+      <div class="tabs">
+        <button id="tabLogin" class="tab active" type="button">登录</button>
+        <button id="tabRegister" class="tab" type="button">注册</button>
+      </div>
+
+      <div id="msg" class="msg"></div>
+
+      <!-- 登录 -->
+      <form id="loginForm" class="form">
+        <div>
+          <label for="loginAccount">用户名或邮箱</label>
+          <input id="loginAccount" type="text" placeholder="请输入用户名或邮箱" required />
+        </div>
+        <div>
+          <label for="loginPassword">密码</label>
+          <input id="loginPassword" type="password" placeholder="请输入密码" required />
+        </div>
+        <div class="row">
+          <label class="check">
+            <input id="rememberMe" type="checkbox" />
+            记住我
+          </label>
+          <span class="small">下次自动填充账号</span>
+        </div>
+        <button class="primary" type="submit">立即登录</button>
+      </form>
+
+      <!-- 注册 -->
+      <form id="registerForm" class="form hidden">
+        <div>
+          <label for="regUsername">用户名</label>
+          <input id="regUsername" type="text" placeholder="2~20位，字母/数字/下划线" required />
+        </div>
+        <div>
+          <label for="regEmail">邮箱（可选）</label>
+          <input id="regEmail" type="email" placeholder="可留空，例如：you@example.com" />
+        </div>
+        <div>
+          <label for="regPassword">密码</label>
+          <input id="regPassword" type="password" placeholder="至少6位" required />
+        </div>
+        <div>
+          <label for="regPassword2">确认密码</label>
+          <input id="regPassword2" type="password" placeholder="请再次输入密码" required />
+        </div>
+        <button class="primary" type="submit">创建账号</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>📘 说明</h2>
+      <div class="tips">
+        1. 没有账号先注册，注册后再登录。<br>
+        2. 登录支持“用户名或邮箱 + 密码”。<br>
+        3. 勾选“记住我”可自动填充上次账号。<br>
+      </div>
+    </section>
+  </div>
+  <script>
+(function(){
+const OLD_USERS_KEY="campus_users_v1",OLD_MIGRATED_KEY="campus_users_migrated_v1";
+const REMEMBER_KEY="campus_remember_v1",LOGIN_STATE_KEY="campus_login_state_v1",TOKEN_KEY="campus_token",GAME_PAGE="/index.html",API_BASE="/api";
+const $=id=>document.getElementById(id),msg=$("msg"),tabLogin=$("tabLogin"),tabRegister=$("tabRegister"),loginForm=$("loginForm"),registerForm=$("registerForm");let manualLoginInProgress=false;
+const showMsg=(t,type="bad")=>{msg.className="msg "+type;msg.textContent=t;};
+const clearMsg=()=>{msg.className="msg";msg.textContent="";};
+const isEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s),validUsername=u=>/^[a-zA-Z0-9_]{2,20}$/.test(u);
+async function api(path,opts={}){const h=Object.assign({},opts.headers||{});if(opts.body&&!h["Content-Type"])h["Content-Type"]="application/json";const r=await fetch(API_BASE+path,Object.assign({},opts,{headers:h}));let d={};try{d=await r.json()}catch(_){}if(!r.ok)throw new Error(d.error||("HTTP_"+r.status));return d;}
+function getLegacyUsers(){try{const arr=JSON.parse(localStorage.getItem(OLD_USERS_KEY)||"[]");if(!Array.isArray(arr))return [];return arr.filter(u=>u&&u.username&&u.passwordHash).map(u=>({id:u.id||"",username:String(u.username||"").trim(),email:String(u.email||"").trim().toLowerCase(),passwordHash:String(u.passwordHash||""),createdAt:u.createdAt||new Date().toISOString()}));}catch(_){return [];}}
+async function migrateLegacyUsersIfNeeded(){if(localStorage.getItem(OLD_MIGRATED_KEY)==="1")return;const users=getLegacyUsers();if(!users.length){localStorage.setItem(OLD_MIGRATED_KEY,"1");return;}try{const r=await api("/migrate/local-users",{method:"POST",body:JSON.stringify({users})});if(r&&r.ok)localStorage.setItem(OLD_MIGRATED_KEY,"1");}catch(_){}}
+function saveLoginSession(p){const u=p.user||{};const tk=p.token||"";localStorage.setItem(TOKEN_KEY,tk);sessionStorage.setItem(TOKEN_KEY,tk);sessionStorage.setItem("campus_login_welcome_once_v1","1");localStorage.setItem(LOGIN_STATE_KEY,JSON.stringify({userId:u.id,username:u.username,email:u.email||"",loginAt:new Date().toISOString()}));localStorage.setItem("campus_username",u.username||"");localStorage.setItem("username",u.username||"");sessionStorage.setItem("campus_username",u.username||"");localStorage.setItem("just_logged_in_toast_v1",JSON.stringify({username:u.username||"",at:Date.now()}));}
+function clearLoginSession(){localStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem("campus_login_welcome_once_v1");localStorage.removeItem(LOGIN_STATE_KEY);localStorage.removeItem("campus_username");localStorage.removeItem("username");sessionStorage.removeItem("campus_username");}
+function switchToLogin(){tabLogin.classList.add("active");tabRegister.classList.remove("active");loginForm.classList.remove("hidden");registerForm.classList.add("hidden");clearMsg();}
+function switchToRegister(){tabRegister.classList.add("active");tabLogin.classList.remove("active");registerForm.classList.remove("hidden");loginForm.classList.add("hidden");clearMsg();}
+tabLogin.addEventListener("click",switchToLogin);tabRegister.addEventListener("click",switchToRegister);
+(function initRemember(){const r=localStorage.getItem(REMEMBER_KEY);if(!r)return;try{const d=JSON.parse(r);if(d&&d.account){$("loginAccount").value=d.account;$("rememberMe").checked=true;}}catch(_){}})();
+(async function autoLogin(){/* disabled to avoid forced redirect before manual login */return;})();
+registerForm.addEventListener("submit",async e=>{e.preventDefault();clearMsg();const username=$("regUsername").value.trim(),email=$("regEmail").value.trim().toLowerCase(),password=$("regPassword").value,password2=$("regPassword2").value;if(!validUsername(username))return showMsg("Invalid username: 2-20 letters/numbers/_");if(email&&!isEmail(email))return showMsg("Invalid email format");if(password.length<6)return showMsg("Password must be at least 6 chars");if(password!==password2)return showMsg("Passwords do not match");try{await api("/auth/register",{method:"POST",body:JSON.stringify({username,email,password})});registerForm.reset();showMsg("Register success. Please login.","good");setTimeout(()=>switchToLogin(),500);}catch(err){const m=String(err.message||"");if(m==="USERNAME_EXISTS")return showMsg("Username already exists");if(m==="EMAIL_EXISTS")return showMsg("Email already exists");if(m==="INVALID_USERNAME")return showMsg("Invalid username format");if(m==="INVALID_EMAIL")return showMsg("Invalid email format");if(m==="PASSWORD_TOO_SHORT")return showMsg("Password too short");return showMsg("Register failed. Try again.");}});
+loginForm.addEventListener("submit",async e=>{e.preventDefault();clearMsg();manualLoginInProgress=true;await migrateLegacyUsersIfNeeded();const account=$("loginAccount").value.trim(),password=$("loginPassword").value,remember=$("rememberMe").checked;if(!account||!password){manualLoginInProgress=false;return showMsg("Please input account and password");}try{const d=await api("/auth/login",{method:"POST",body:JSON.stringify({account,password})});saveLoginSession(d);if(remember)localStorage.setItem(REMEMBER_KEY,JSON.stringify({account}));else localStorage.removeItem(REMEMBER_KEY);try{localStorage.removeItem("campus_debug_last_redirect");}catch(_){}location.href=GAME_PAGE+"?v="+Date.now();}catch(err){manualLoginInProgress=false;const m=String(err.message||"");if(m==="ACCOUNT_NOT_FOUND")return showMsg("Account not found");if(m==="INVALID_PASSWORD")return showMsg("Wrong password");return showMsg("Login failed. Try again.");}});
+})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1647 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人中心 - 校园模拟器</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --line:#e8ecf3;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --pri:#4f46e5;
+      --pri-soft:#eef2ff;
+      --good:#16a34a;
+      --warn:#f59e0b;
+      --bad:#dc2626;
+      --shadow:0 10px 30px rgba(15,23,42,.06);
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    }
+
+    .topbar{
+      height:56px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 18px;
+      background:rgba(255,255,255,.92);
+      border-bottom:1px solid #e5e7eb;
+      position:sticky;
+      top:0;
+      z-index:20;
+      backdrop-filter:blur(6px);
+    }
+
+    .topbar .title{
+      font-size:16px;
+      font-weight:800;
+    }
+
+    .topbar .actions{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+
+    .btn{
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--text);
+      border-radius:10px;
+      padding:9px 14px;
+      font-size:13px;
+      cursor:pointer;
+    }
+
+    .btn:hover{
+      border-color:#c7d2fe;
+    }
+
+    .btn.primary{
+      background:var(--pri);
+      color:#fff;
+      border-color:var(--pri);
+    }
+
+    .page{
+      max-width:1280px;
+      margin:0 auto;
+      padding:16px;
+      display:grid;
+      grid-template-columns:300px 1fr;
+      gap:14px;
+      min-height:calc(100vh - 56px);
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+    }
+
+    /* 左栏 */
+    .sidebar{
+      padding:14px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      min-height:0;
+    }
+
+    .user-card{
+      padding:18px 16px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:linear-gradient(180deg,#eef2ff 0%,#ffffff 100%);
+    }
+
+    .user-top{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:14px;
+    }
+
+    .avatar{
+      width:72px;
+      height:72px;
+      border-radius:50%;
+      background:#dfe5ff center/cover no-repeat;
+      color:#3730a3;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:28px;
+      font-weight:800;
+      border:3px solid #fff;
+      box-shadow:0 6px 20px rgba(79,70,229,.16);
+      flex:0 0 72px;
+    }
+
+    .user-meta{
+      min-width:0;
+      flex:1;
+    }
+
+    .username{
+      font-size:20px;
+      font-weight:800;
+      line-height:1.3;
+      margin-bottom:6px;
+      word-break:break-all;
+    }
+
+    .level-line{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:8px;
+    }
+
+    .uid-badge{
+      display:block;
+      width:100%;
+      margin:0;               
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid #c7d2fe;
+      background:#eef2ff;
+      color:#3730a3;
+      font-size:12px;
+      font-weight:700;
+
+      white-space:nowrap;
+      overflow:visible;
+      text-overflow:clip;
+      word-break:normal;
+
+      flex:1;                 
+      min-width:0;            
+    }
+    .uid-row{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin:6px 0 8px;
+    }
+
+    .uid-copy-btn{
+      width:28px;
+      height:28px;
+      border:1px solid #c7d2fe;
+      background:#eef2ff;
+      color:#3730a3;
+      border-radius:8px;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:14px;
+      line-height:1;
+      padding:0;
+    }
+    .uid-copy-btn:hover{
+      background:#e0e7ff;
+    }
+    .exp-wrap{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .exp-row{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      align-items:center;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .exp-bar{
+      height:10px;
+      width:100%;
+      background:#e5e7eb;
+      border-radius:999px;
+      overflow:hidden;
+    }
+
+    .exp-bar > i{
+      display:block;
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,#f59e0b,#eab308);
+      border-radius:999px;
+      transition:width .25s ease;
+    }
+
+    .user-quick{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+    }
+
+    .quick-item{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px 8px;
+      text-align:center;
+    }
+
+    .quick-item b{
+      display:block;
+      font-size:20px;
+      margin-bottom:4px;
+      font-weight:800;
+    }
+
+    .quick-item span{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .menu-card{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:8px;
+      background:#fff;
+    }
+
+    .menu-title{
+      font-size:13px;
+      color:var(--muted);
+      padding:8px 10px 10px;
+    }
+
+    .menu-list{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .menu-btn{
+      width:100%;
+      border:none;
+      background:transparent;
+      color:#374151;
+      border-radius:14px;
+      padding:12px 12px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      text-align:left;
+      transition:all .18s ease;
+      font-size:15px;
+    }
+
+    .menu-btn:hover{
+      background:#f3f4f6;
+    }
+
+    .menu-btn.active{
+      background:var(--pri-soft);
+      color:#312e81;
+      font-weight:700;
+      box-shadow:inset 0 0 0 1px #c7d2fe;
+    }
+
+    .menu-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+
+    .menu-ic{
+      width:22px;
+      height:22px;
+      flex:0 0 22px;
+    }
+
+    .menu-text{
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .menu-arrow{
+      color:#9ca3af;
+      font-size:20px;
+      line-height:1;
+    }
+
+    /* 右栏 */
+    .content{
+      min-width:0;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+
+    .content-card{
+      flex:1;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+      padding:18px;
+    }
+
+    .content-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      margin-bottom:14px;
+      flex-wrap:wrap;
+    }
+
+    .content-head h1{
+      margin:0 0 6px;
+      font-size:24px;
+    }
+
+    .sub{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .panel{
+      display:none;
+      flex:1;
+      min-height:0;
+      overflow:auto;
+      animation:fade .18s ease;
+    }
+
+    .panel.active{
+      display:block;
+    }
+
+    @keyframes fade{
+      from{opacity:.35;transform:translateY(4px)}
+      to{opacity:1;transform:none}
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+    }
+
+    .grid-3{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;
+    }
+
+    .subcard{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px;
+      background:#fff;
+    }
+
+    .subcard h3{
+      margin:0 0 10px;
+      font-size:15px;
+    }
+
+    .stat-big{
+      font-size:28px;
+      font-weight:800;
+      line-height:1.2;
+      margin-bottom:6px;
+    }
+
+    .muted{
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .item{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px 14px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      background:#fcfdff;
+    }
+
+    .item-left{
+      min-width:0;
+    }
+
+    .item-title{
+      font-size:15px;
+      font-weight:700;
+      margin-bottom:4px;
+    }
+
+    .item-desc{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:64px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      font-size:12px;
+      color:var(--muted);
+      background:#fff;
+    }
+    .reward-item{
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#fff;
+      padding:10px 12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+
+    .reward-left{
+      min-width:0;
+    }
+
+    .reward-title{
+      font-size:14px;
+      font-weight:700;
+      margin-bottom:4px;
+    }
+
+    .reward-desc{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .reward-exp{
+      flex:0 0 auto;
+      border:1px solid #bbf7d0;
+      background:#f0fdf4;
+      color:#15803d;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      padding:4px 10px;
+    }
+
+    .reward-item.done .reward-exp{
+      border-color:#c7d2fe;
+      background:#eef2ff;
+      color:#3730a3;
+    }
+    .ach-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+      gap:10px;
+    }
+
+    .ach-summary{ grid-column:1 / -1; }
+
+    .ach-card{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      min-height:156px;
+    }
+
+    .ach-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+
+    .ach-medal{ font-size:24px; line-height:1; }
+
+    .ach-title{ font-size:15px; font-weight:800; }
+
+    .ach-desc{ font-size:12px; color:var(--muted); line-height:1.5; }
+
+    .ach-meta{ font-size:12px; color:#4b5563; }
+
+    .ach-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:70px;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:12px;
+      border:1px solid transparent;
+    }
+
+    .medal-lv0{ background:#f8fafc; border-color:#e5e7eb; }
+    .medal-lv0 .ach-badge{ background:#f3f4f6; color:#6b7280; border-color:#d1d5db; }
+
+    .medal-lv1{ background:linear-gradient(180deg,#fffaf5,#fff); border-color:#d6bfa1; }
+    .medal-lv1 .ach-badge{ background:#f3e3d2; color:#7c4a21; border-color:#d6bfa1; }
+
+    .medal-lv2{ background:linear-gradient(180deg,#f8fafc,#fff); border-color:#cbd5e1; }
+    .medal-lv2 .ach-badge{ background:#e2e8f0; color:#334155; border-color:#cbd5e1; }
+
+    .medal-lv3{ background:linear-gradient(180deg,#fffef5,#fff); border-color:#f5d76e; }
+    .medal-lv3 .ach-badge{ background:#fef3c7; color:#92400e; border-color:#f5d76e; }
+
+    .medal-lv4{ background:linear-gradient(180deg,#f4f9ff,#fff); border-color:#93c5fd; }
+    .medal-lv4 .ach-badge{ background:#dbeafe; color:#1d4ed8; border-color:#93c5fd; }
+
+    .medal-lv5{ background:linear-gradient(180deg,#f6f5ff,#fff); border-color:#a78bfa; box-shadow:0 6px 18px rgba(124,58,237,.12); }
+    .medal-lv5 .ach-badge{ background:#ede9fe; color:#5b21b6; border-color:#a78bfa; }
+
+    .rank-list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .rank-item{
+      display:grid;
+      grid-template-columns:56px 1fr auto;
+      align-items:center;
+      gap:12px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px 14px;
+      background:#fff;
+    }
+
+    .rank-no{
+      width:40px;
+      height:40px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:800;
+      background:#f3f4f6;
+      color:#374151;
+    }
+
+    .rank-no.top1{background:#fef3c7;color:#92400e}
+    .rank-no.top2{background:#e5e7eb;color:#4b5563}
+    .rank-no.top3{background:#fde68a;color:#92400e}
+
+    .friend-row{
+      display:grid;
+      grid-template-columns:52px 1fr auto;
+      gap:12px;
+      align-items:center;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px 14px;
+      background:#fff;
+    }
+
+    .mini-avatar{
+      width:52px;
+      height:52px;
+      border-radius:50%;
+      background:#e5e7eb;
+      color:#374151;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:800;
+      font-size:18px;
+    }
+
+    .empty{
+      border:1px dashed #cbd5e1;
+      border-radius:16px;
+      padding:28px 18px;
+      text-align:center;
+      color:var(--muted);
+      background:#f8fafc;
+    }
+
+    .friend-tools{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      margin-bottom:8px;
+    }
+
+    .friend-search{
+      flex:1;
+      min-width:0;
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:10px 12px;
+      font-size:14px;
+      outline:none;
+      background:#fff;
+    }
+
+    .friend-search:focus{
+      border-color:#a5b4fc;
+      box-shadow:0 0 0 3px rgba(99,102,241,.12);
+    }
+
+    .friend-actions{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+
+    @media (max-width: 980px){
+      .page{
+        grid-template-columns:1fr;
+      }
+
+      .sidebar{
+        order:1;
+      }
+
+      .content{
+        order:2;
+      }
+
+      .grid-3{
+        grid-template-columns:1fr;
+      }
+
+      .grid-2{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="title">校园模拟器 · 个人中心</div>
+    <div class="actions">
+      <button id="backGameBtn" class="btn">&#x8FD4;&#x56DE;&#x6E38;&#x620F;</button>
+      <button id="messageBtn" class="btn">&#x6D88;&#x606F;</button>
+      <button id="logoutBtn" class="btn primary">&#x9000;&#x51FA;&#x767B;&#x5F55;</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <!-- 左栏 -->
+    <aside class="card sidebar">
+      <div class="user-card">
+        <div class="user-top">
+          <div id="avatar" class="avatar">用</div>
+          <div class="user-meta">
+            <div id="username" class="username">用户名</div>
+            <div id="levelLine" class="level-line">Lv.0</div>
+            
+            <div class="exp-wrap">
+              <div class="exp-row">
+                <span id="expNow">0 EXP</span>
+                <span id="expNeed">距下一级 1200</span>
+              </div>
+              <div class="exp-bar">
+                <i id="expBar" style="width:0%"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="uid-row">
+          <div id="uidBadge" class="uid-badge">UID: -</div>
+          <button id="copyUidIconBtn" class="uid-copy-btn" type="button" title="复制UID" aria-label="复制UID">
+            📋
+          </button>
+        </div>
+        <div class="user-quick">
+          <div class="quick-item">
+            <b id="quickAch">0</b>
+            <span>成就</span>
+          </div>
+          <div class="quick-item">
+            <b id="quickEnd">0</b>
+            <span>结局</span>
+          </div>
+          <div class="quick-item">
+            <b id="quickFriend">0</b>
+            <span>好友</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="menu-title">功能导航</div>
+        <div class="menu-list">
+          <button class="menu-btn active" data-panel="overview">
+            <span class="menu-left">
+              <svg class="menu-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+              </svg>
+              <span class="menu-text">基本信息</span>
+            </span>
+            <span class="menu-arrow">›</span>
+          </button>
+
+          <button class="menu-btn" data-panel="achievements">
+            <span class="menu-left">
+              <svg class="menu-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="8" r="6"></circle>
+                <path d="M8 14l-1.5 7L12 18l5.5 3L16 14"></path>
+              </svg>
+              <span class="menu-text">成就</span>
+            </span>
+            <span class="menu-arrow">›</span>
+          </button>
+
+          <button class="menu-btn" data-panel="endings">
+            <span class="menu-left">
+              <svg class="menu-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3v18"></path>
+                <path d="M7 7h8a4 4 0 0 1 0 8H7z"></path>
+              </svg>
+              <span class="menu-text">结局</span>
+            </span>
+            <span class="menu-arrow">›</span>
+          </button>
+
+          <button class="menu-btn" data-panel="friends">
+            <span class="menu-left">
+              <svg class="menu-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span class="menu-text">好友列表</span>
+            </span>
+            <span class="menu-arrow">›</span>
+          </button>
+
+          <button class="menu-btn" data-panel="rank">
+            <span class="menu-left">
+              <svg class="menu-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20V10"></path>
+                <path d="M18 20V4"></path>
+                <path d="M6 20v-6"></path>
+              </svg>
+              <span class="menu-text">排行榜</span>
+            </span>
+            <span class="menu-arrow">›</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右栏 -->
+    <main class="content">
+      <section class="card content-card">
+        <div class="content-head">
+          <div>
+            <h1 id="panelTitle">基本信息</h1>
+            <div id="panelDesc" class="sub">查看当前账号的基础信息、成长进度与游戏统计。</div>
+          </div>
+        </div>
+
+        <!-- 基本信息 -->
+        <div id="panel-overview" class="panel active">
+          <div class="grid-3">
+            <div class="subcard">
+              <h3>当前等级</h3>
+              <div id="ovLevel" class="stat-big">Lv.0</div>
+              <div class="muted">等级会随经验增长而提升。</div>
+            </div>
+            <div class="subcard">
+              <h3>累计成就</h3>
+              <div id="ovAch" class="stat-big">0</div>
+              <div class="muted">达成特殊条件即可解锁成就。</div>
+            </div>
+            <div class="subcard">
+              <h3>已解锁结局</h3>
+              <div id="ovEnd" class="stat-big">0</div>
+              <div class="muted">不同选择会导向不同人生结局。</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="subcard">
+              <h3>账号信息</h3>
+              <div class="list">
+                <div class="item">
+                  <div class="item-left">
+                    <div class="item-title">用户名</div>
+                    <div id="ovUsername" class="item-desc">-</div>
+                  </div>
+                  <button id="copyUsernameBtn" class="btn" type="button">&#x590D;&#x5236;&#x7528;&#x6237;&#x540D;</button>
+                </div>
+                <div class="item">
+                  <div class="item-left">
+                    <div class="item-title">UID</div>
+                    <div id="ovUid" class="item-desc">-</div>
+                  </div>
+                  <button id="copyUidBtn" class="btn" type="button">&#x590D;&#x5236;UID</button>
+                </div>
+                <div class="item">
+                  <div class="item-left">
+                    <div class="item-title">当前经验</div>
+                    <div id="ovExp" class="item-desc">0 EXP</div>
+                  </div>
+                  <span class="tag">成长</span>
+                </div>
+                <div class="item">
+                  <div class="item-left">
+                    <div class="item-title">好友数量</div>
+                    <div id="ovFriend" class="item-desc">0 位好友</div>
+                  </div>
+                  <span class="tag">社交</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="subcard">
+                <h3>今日奖励</h3>
+                <div id="dailyRewardList" class="list"></div>
+                <div class="sub" style="margin-top:8px;">每日 00:00 重置</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 成就 -->
+        <div id="panel-achievements" class="panel">
+          <div class="subcard">
+            <h3>成就列表</h3>
+            <div id="achievementList" class="list">
+              <div class="item">
+                <div class="item-left">
+                  <div class="item-title">暂无详细成就内容</div>
+                  <div class="item-desc">你之后可以把已解锁 / 未解锁成就按列表展示在这里。</div>
+                </div>
+                <span class="tag">占位</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 结局 -->
+        <div id="panel-endings" class="panel">
+          <div class="subcard">
+            <h3>结局图鉴</h3>
+            <div id="endingList" class="list">
+              <div class="item">
+                <div class="item-left">
+                  <div class="item-title">暂无详细结局内容</div>
+                  <div class="item-desc">这里可以展示已解锁结局、未解锁结局和达成条件提示。</div>
+                </div>
+                <span class="tag">占位</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 好友 -->
+        <div id="panel-friends" class="panel">
+          <div class="subcard">
+            <h3>&#x641C;&#x7D22;&#x597D;&#x53CB;</h3>
+            <div class="friend-tools">
+              <input id="friendSearchInput" class="friend-search" type="text" placeholder="UID / &#x7528;&#x6237;&#x540D;" />
+              <button id="friendSearchBtn" class="btn primary">&#x641C;&#x7D22;</button>
+            </div>
+            <div id="friendPendingTip" class="sub">&#x53EF;&#x901A;&#x8FC7; UID &#x6216;&#x7528;&#x6237;&#x540D;&#x641C;&#x7D22;&#xFF0C;&#x597D;&#x53CB;&#x4E0A;&#x9650; 5 &#x4EBA;&#x3002;</div>
+            <div id="friendSearchResult" class="list" style="margin-top:10px;"></div>
+          </div>
+          <div class="subcard" style="margin-top:12px;">
+            <h3>&#x597D;&#x53CB;&#x5217;&#x8868;</h3>
+            <div id="friendList" class="list"></div>
+          </div>
+        </div>
+
+        <div id="panel-rank" class="panel">
+          <div class="subcard">
+            <h3>排行榜</h3>
+            <div id="rankList" class="rank-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    (function(){
+      const $ = id => document.getElementById(id);
+      const LOGIN_STATE_KEY = "campus_login_state_v1";
+      const TOKEN_KEY = "campus_token";
+      const API_BASE = "/api";
+
+      function getToken(){
+        const token = (localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || "").trim();
+        if(token){
+          try{ localStorage.setItem(TOKEN_KEY, token); }catch(_){ }
+          try{ sessionStorage.setItem(TOKEN_KEY, token); }catch(_){ }
+        }
+        return token;
+      }
+
+      function clearSession(){
+        localStorage.removeItem("campus_token");
+        sessionStorage.removeItem("campus_token");
+        localStorage.removeItem("campus_login_state_v1");
+        localStorage.removeItem("campus_username");
+        localStorage.removeItem("username");
+        localStorage.removeItem("campus_avatar_url");
+        localStorage.removeItem("campus_profile_snapshot_v1");
+        sessionStorage.removeItem("campus_username");
+      }
+
+      async function api(path, opts={}){
+        const token = getToken();
+        const headers = Object.assign({}, opts.headers || {});
+        if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+        headers["Cache-Control"] = headers["Cache-Control"] || "no-cache";
+        headers.Pragma = headers.Pragma || "no-cache";
+        if (token) headers.Authorization = "Bearer " + token;
+        const res = await fetch(API_BASE + path, Object.assign({ cache: "no-store" }, opts, { headers }));
+        let data = {};
+        try{ data = await res.json(); }catch(_){ }
+        if(!res.ok) throw new Error(data.error || ("HTTP_" + res.status));
+        return data;
+      }
+
+      function levelNeed(lv){ return 1200 + (lv - 1) * 450; }
+      function redirectLogin(){ location.replace("/login.html"); }
+      function logoutNow(){
+        clearSession();
+        redirectLogin();
+      }
+
+      const ACH_LEVEL_LABEL = ["\u672a\u89e3\u9501","\u9752\u94dc","\u767d\u94f6","\u9ec4\u91d1","\u94bb\u77f3","\u94c2\u91d1"];
+      const ACH_META = {
+        study_runner:{name:"\u52e4\u5b66\u7b03\u884c",desc:"\u6301\u7eed\u8fdb\u884c\u5b66\u4e60\u7c7b\u884c\u52a8",icon:"\u5b66"},
+        study_depth:{name:"\u5b66\u4e1a\u8fdb\u9636",desc:"\u5c06\u5b66\u4e1a\u503c\u63d0\u5347\u5230\u66f4\u9ad8\u9636\u6bb5",icon:"\u8fdb"},
+        social_connector:{name:"\u793e\u4ea4\u8fbe\u4eba",desc:"\u79ef\u6781\u4e0e\u540c\u5b66\u4e92\u52a8\u5efa\u7acb\u5173\u7cfb",icon:"\u4ea4"},
+        friendship_builder:{name:"\u77e5\u5df1\u540c\u884c",desc:"\u5c06\u4efb\u610fNPC\u597d\u611f\u63d0\u5347\u523060",icon:"\u53cb"},
+        fitness_keeper:{name:"\u4f53\u80fd\u5f3a\u5316",desc:"\u575a\u6301\u952b\u70bc\u5e76\u63d0\u5347\u4f53\u8d28",icon:"\u5065"},
+        campus_worker:{name:"\u52e4\u5de5\u5148\u950b",desc:"\u901a\u8fc7\u517c\u804c\u79ef\u7d2f\u793e\u4f1a\u7ecf\u9a8c",icon:"\u5de5"},
+        game_enthusiast:{name:"\u653e\u677e\u6709\u5ea6",desc:"\u9002\u5ea6\u5a31\u4e50\u4fdd\u6301\u72b6\u6001",icon:"\u6e38"},
+        event_responder:{name:"\u4e34\u573a\u5e94\u5bf9",desc:"\u6210\u529f\u5904\u7406\u7a81\u53d1\u4e8b\u4ef6",icon:"\u4e8b"},
+        week_planner:{name:"\u5468\u8ba1\u5212\u6267\u884c",desc:"\u7a33\u5b9a\u63a8\u8fdb\u6bcf\u5468\u8fdb\u5ea6",icon:"\u5468"},
+        month_manager:{name:"\u6708\u5ea6\u7ecf\u8425",desc:"\u5b8c\u6210\u6708\u7ed3\u7b97\u5e76\u7ef4\u6301\u8282\u594f",icon:"\u6708"},
+        budget_keeper:{name:"\u8d22\u52a1\u7ba1\u5bb6",desc:"\u5728\u6708\u7ed3\u7b97\u4e2d\u5b9e\u73b0\u51c0\u7ed3\u4f59",icon:"\u94b1"},
+        savings_manager:{name:"\u50a8\u84c4\u8fbe\u4eba",desc:"\u8d44\u91d1\u79ef\u7d2f\u8fbe\u5230\u8f83\u9ad8\u6c34\u5e73",icon:"\u5e93"},
+        exam_participant:{name:"\u8003\u8bd5\u4e0a\u9635",desc:"\u6309\u65f6\u53c2\u52a0\u8003\u8bd5",icon:"\u8003"},
+        exam_warrior:{name:"\u53cc\u9879\u8fbe\u6807",desc:"\u8003\u8bd5\u5b66\u4e1a\u4e0e\u4f53\u80b2\u53cc\u9879\u901a\u8fc7",icon:"\u80dc"},
+        exam_top:{name:"\u9ad8\u5206\u9009\u624b",desc:"\u5355\u6b21\u8003\u8bd5\u53d6\u5f97\u9ad8\u5206",icon:"\u51a0"}
+      };
+
+      function escapeHtml(v){
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      async function copyTextWithBtn(btn, value, okText){
+        const raw = String(value || "").trim();
+        if(!raw || !btn) return;
+        const old = btn.textContent;
+        try{
+          if(navigator.clipboard && navigator.clipboard.writeText){
+            await navigator.clipboard.writeText(raw);
+          }else{
+            const ta = document.createElement("textarea");
+            ta.value = raw;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          btn.textContent = okText || "\u5df2\u590d\u5236";
+        }catch(_){
+          btn.textContent = "\u590d\u5236\u5931\u8d25";
+        }
+        setTimeout(()=>{ btn.textContent = old; }, 1200);
+      }
+
+      function getUnlockedAchievementCount(user){
+        const u = (user && typeof user === "object") ? user : {};
+        const levels = u.achievementLevels;
+        if(levels && typeof levels === "object" && !Array.isArray(levels)){
+          return Object.keys(levels).reduce((sum,id)=>sum + (Number(levels[id]||0)>0?1:0),0);
+        }
+        return Number(u.achievements || 0);
+      }
+
+      const ENDING_META = {
+        early_exit:{name:"中途止步",desc:"主动结束当前局",icon:"停"},
+        steady_progress:{name:"平稳推进",desc:"平稳完成校园阶段",icon:"稳"},
+        scholar_grad:{name:"学术新星",desc:"学业与GPA表现优秀",icon:"学"},
+        social_star:{name:"社交之星",desc:"关系经营表现出众",icon:"交"},
+        wealth_planner:{name:"财务规划师",desc:"资金管理能力突出",icon:"财"},
+        sport_focus:{name:"体能先锋",desc:"体质成长突出",icon:"体"}
+      };
+
+      function getEndingRecords(user){
+        const u=(user&&typeof user==="object")?user:{};
+        const rec=u.endingRecords;
+        if(rec && typeof rec==="object" && !Array.isArray(rec)) return rec;
+        return {};
+      }
+
+      function getUnlockedEndingCount(user){
+        const records=getEndingRecords(user);
+        const ids=Object.keys(records).filter(id=>Number(records[id]&&records[id].count||0)>0);
+        if(ids.length>0) return ids.length;
+        return Number((user&&user.endings)||0);
+      }
+
+      const FRIEND_LIMIT = 5;
+      let socialData = { limit: FRIEND_LIMIT, friendCount: 0, friends: [], pendingReceived: [], pendingSent: [] };
+      let searchUsers = [];
+
+      function setFriendCountUI(count){
+        const n = Math.max(0, Number(count || 0));
+        if($("quickFriend")) $("quickFriend").textContent = String(n);
+        if($("ovFriend")) $("ovFriend").textContent = `${n} \u4f4d\u597d\u53cb`;
+        if(window.__PROFILE_DATA__ && window.__PROFILE_DATA__.user){
+          window.__PROFILE_DATA__.user.friends = n;
+        }
+      }
+
+      function mapFriendError(err){
+        const m = String(err || "");
+        if(m === "TARGET_NOT_FOUND") return "未找到该用户";
+        if(m === "CANNOT_ADD_SELF") return "不能添加自己为好友";
+        if(m === "ALREADY_FRIENDS") return "你们已经是好友";
+        if(m === "REQUEST_ALREADY_SENT") return "好友申请已发送，请等待对方处理";
+        if(m === "FRIEND_LIMIT_SELF") return "你的好友已达上限（5人）";
+        if(m === "FRIEND_LIMIT_TARGET") return "对方好友已达上限（5人）";
+        if(m === "HAS_INCOMING_REQUEST") return "对方已向你发起申请，请前往消息页处理";
+        return "操作失败，请稍后重试";
+      }
+
+      async function loadSocialData(){
+        const payload = await api("/friends");
+        socialData = {
+          limit: Number(payload.limit || FRIEND_LIMIT),
+          friendCount: Number(payload.friendCount || 0),
+          friends: Array.isArray(payload.friends) ? payload.friends : [],
+          pendingReceived: Array.isArray(payload.pendingReceived) ? payload.pendingReceived : [],
+          pendingSent: Array.isArray(payload.pendingSent) ? payload.pendingSent : []
+        };
+        return socialData;
+      }
+
+      async function loadMessageBadge(){
+        try{
+          const payload = await api("/messages");
+          const n = Number(payload.unreadCount || 0);
+          const btn = $("messageBtn");
+          if(btn) btn.textContent = n > 0 ? `消息（${n}）` : "消息";
+        }catch(_){ }
+      }
+
+      function renderFriendSearch(){
+        const box = $("friendSearchResult");
+        if(!box) return;
+        if(!searchUsers.length){ box.innerHTML = ""; return; }
+
+        box.innerHTML = searchUsers.map(u=>{
+          const uid = String(u.uid || u.id || "");
+          const username = String(u.username || "用户");
+          const relation = String(u.relation || "none");
+          let action = `<button class=\"btn\" data-add-friend=\"${uid}\">发送申请</button>`;
+          if(relation === "friend") action = `<button class=\"btn\" disabled>已是好友</button>`;
+          else if(relation === "pending_sent") action = `<button class=\"btn\" disabled>已申请</button>`;
+          else if(relation === "pending_received") action = `<button class=\"btn\" disabled>待你处理</button>`;
+          return `<div class=\"item\"><div class=\"item-left\"><div class=\"item-title\">${escapeHtml(username)}</div><div class=\"item-desc\">UID: ${escapeHtml(uid)}</div></div><div class=\"friend-actions\">${action}</div></div>`;
+        }).join("");
+
+        box.querySelectorAll("[data-add-friend]").forEach(btn=>{
+          btn.addEventListener("click", async()=>{
+            const targetId = btn.getAttribute("data-add-friend");
+            btn.disabled = true;
+            try{
+              await api("/friends/request", { method:"POST", body: JSON.stringify({ targetUserId: targetId }) });
+              const tip = $("friendPendingTip");
+              if(tip) tip.textContent = "好友申请已发送。";
+              await refreshSocialArea();
+              await doFriendSearch();
+            }catch(err){
+              const tip = $("friendPendingTip");
+              if(tip) tip.textContent = mapFriendError(err && err.message);
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+
+      async function doFriendSearch(){
+        const input = $("friendSearchInput");
+        const q = String(input && input.value || "").trim();
+        if(!q){
+          searchUsers = [];
+          renderFriendSearch();
+          return;
+        }
+        try{
+          const payload = await api(`/users/search?q=${encodeURIComponent(q)}`);
+          searchUsers = Array.isArray(payload.users) ? payload.users : [];
+          const tip = $("friendPendingTip");
+          if(tip) tip.textContent = searchUsers.length ? `\u627e\u5230 ${searchUsers.length} \u4f4d\u7528\u6237\u3002` : "\u672a\u627e\u5230\u7528\u6237\uff0c\u8bf7\u68c0\u67e5 UID \u6216\u7528\u6237\u540d\u3002";
+          renderFriendSearch();
+        }catch(_err){
+          const tip = $("friendPendingTip");
+          if(tip) tip.textContent = "搜索失败，请稍后重试";
+        }
+      }
+
+      let socialRefreshTimer = null;
+      async function refreshSocialArea(){
+        let ok = false;
+        let lastErr = "";
+        for(let i=0;i<3;i++){
+          try{
+            await loadSocialData();
+            ok = true;
+            break;
+          }catch(err){
+            lastErr = String((err && err.message) || "");
+          }
+        }
+
+        renderFriends();
+        setFriendCountUI(socialData.friendCount);
+        if(window.__PROFILE_DATA__ && window.__PROFILE_DATA__.user){
+          window.__PROFILE_DATA__.user.friends = Number(socialData.friendCount || 0);
+        }
+        if(!ok){
+          const tip = $("friendPendingTip");
+          if(tip) tip.textContent = `\u597d\u53cb\u6570\u636e\u52a0\u8f7d\u5931\u8d25\uff08${lastErr || "\u7f51\u7edc\u5f02\u5e38"}\uff09\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002`;
+        }
+        await loadMessageBadge();
+      }
+
+      function startSocialRefreshPolling(){
+        if(socialRefreshTimer) clearInterval(socialRefreshTimer);
+        socialRefreshTimer = setInterval(()=>{
+          if(document.visibilityState === "visible") refreshSocialArea().catch(()=>{});
+        }, 15000);
+      }
+
+      function formatEndingTime(ts){
+        const s=String(ts||"").trim();
+        if(!s) return "-";
+        const d=new Date(s);
+        if(Number.isNaN(d.getTime())) return s;
+        const p=n=>String(n).padStart(2,"0");
+        return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+      function formatTime(ts){
+        const s = String(ts || "").trim();
+        if(!s) return "-";
+        const d = new Date(s);
+        if(Number.isNaN(d.getTime())) return s;
+        const p=n=>String(n).padStart(2,"0");
+        return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+      function endingSourceText(src){
+        const s=String(src||"");
+        if(s==="manual") return "主动结束";
+        if(s==="natural") return "自然完成";
+        return s || "系统结算";
+      }
+
+      function renderUserInfo(username, data){
+        const avatarUrl = localStorage.getItem("campus_avatar_url") || "";
+        const user = (data && data.user) || {};
+        const level = Number(user.level || 0);
+        const exp = Number(user.exp || 0);
+        const ach = getUnlockedAchievementCount(user);
+        const end = getUnlockedEndingCount(user);
+        const friendsFromState = Number(user.friends || 0);
+        const friends = Number(
+          (socialData && Number.isFinite(Number(socialData.friendCount)))
+            ? socialData.friendCount
+            : friendsFromState
+        );
+        const uid = String(user.uid || user.id || "").trim();
+        const need = levelNeed(level);
+        const remain = Math.max(0, need - exp);
+        const pct = Math.max(0, Math.min(100, Math.round((exp / Math.max(1, need)) * 100)));
+
+        $("username").textContent = username;
+        $("levelLine").textContent = `Lv.${level}`;
+        $("expNow").textContent = `${exp} EXP`;
+        $("expNeed").textContent = `\u8ddd\u4e0b\u4e00\u7ea7 ${remain}`;
+        $("expBar").style.width = pct + "%";
+
+        $("quickAch").textContent = ach;
+        $("quickEnd").textContent = end;
+        $("quickFriend").textContent = friends;
+
+        $("ovLevel").textContent = `Lv.${level}`;
+        $("ovAch").textContent = ach;
+        $("ovEnd").textContent = end;
+        $("ovUsername").textContent = username;
+        if($("ovUid")) $("ovUid").textContent = uid || "-";
+        if($("uidBadge")) $("uidBadge").textContent = uid ? `UID: ${uid}` : "UID: -";
+        const copyUserBtn = $("copyUsernameBtn");
+        if(copyUserBtn) copyUserBtn.dataset.copyValue = username || "";
+        const copyUidBtnRef = $("copyUidBtn");
+        if(copyUidBtnRef) copyUidBtnRef.dataset.copyValue = uid || "";
+        $("ovExp").textContent = `${exp} EXP · 距下一级 ${remain}`;
+        $("ovFriend").textContent = `${friends} \u4f4d\u597d\u53cb`;
+
+        const avatar = $("avatar");
+        if(avatarUrl){
+          avatar.style.backgroundImage = `url('${avatarUrl}')`;
+          avatar.textContent = "";
+        }else{
+          avatar.textContent = (username[0] || "?").toUpperCase();
+        }
+      }
+
+      function renderAchievements(user){
+        const u = (user && typeof user === "object") ? user : {};
+        const levels = (u.achievementLevels && typeof u.achievementLevels === "object" && !Array.isArray(u.achievementLevels)) ? u.achievementLevels : {};
+        const triggers = (u.achievementTriggerTotals && typeof u.achievementTriggerTotals === "object" && !Array.isArray(u.achievementTriggerTotals)) ? u.achievementTriggerTotals : {};
+
+        const list = $("achievementList");
+        list.className = "ach-grid";
+
+        const knownIds = Object.keys(ACH_META);
+        const dynamicIds = Object.keys(levels).filter(id => !ACH_META[id]);
+        const ids = knownIds.concat(dynamicIds);
+
+        const unlockedCount = ids.reduce((sum,id)=>sum + (Number(levels[id]||0)>0?1:0),0);
+        const totalLevel = ids.reduce((sum,id)=>sum + Math.max(0, Math.min(5, Number(levels[id]||0))),0);
+
+        const summary = `<div class="item ach-summary"><div class="item-left"><div class="item-title">\u5df2\u89e3\u9501\u6210\u5c31 ${unlockedCount} \u9879</div><div class="item-desc">\u7d2f\u8ba1\u6210\u5c31\u7b49\u7ea7 ${totalLevel}\uff08\u6bcf\u9879\u6700\u9ad8 Lv.5\uff09</div></div><span class="tag">\u7edf\u8ba1</span></div>`;
+
+        const cards = ids.map(id => {
+          const lv = Math.max(0, Math.min(5, Number(levels[id] || 0)));
+          const trig = Math.max(0, Number(triggers[id] || 0));
+          const meta = ACH_META[id] || { name:id, desc:"\u5386\u53f2\u6210\u5c31", icon:"\u52cb" };
+          const medal = ACH_LEVEL_LABEL[lv] || "\u672a\u89e3\u9501";
+          return `<div class="ach-card medal-lv${lv}"><div class="ach-head"><span class="ach-medal">${escapeHtml(meta.icon||"\u52cb")}</span><span class="ach-badge">${medal}</span></div><div class="ach-title">${escapeHtml(meta.name||id)}</div><div class="ach-desc">${escapeHtml(meta.desc||"")}</div><div class="ach-meta">\u7b49\u7ea7\uff1aLv.${lv}/5 \u00b7 \u89e6\u53d1\u6b21\u6570\uff1a${trig}</div></div>`;
+        }).join("");
+
+        list.innerHTML = summary + cards;
+      }
+
+      function renderEndings(user){
+        const u = (user && typeof user === "object") ? user : {};
+        const records = getEndingRecords(u);
+        const list = $("endingList");
+
+        const ids = Object.keys(records)
+          .filter(id => Number(records[id] && records[id].count || 0) > 0)
+          .sort((a,b)=>{
+            const ta = String(records[a] && records[a].lastAt || "");
+            const tb = String(records[b] && records[b].lastAt || "");
+            return tb.localeCompare(ta);
+          });
+
+        const unlocked = ids.length || Number(u.endings || 0);
+        const triggerTotal = Math.max(Number(u.endingTriggerCount || 0), ids.reduce((sum,id)=>sum + Math.max(0, Number(records[id] && records[id].count || 0)), 0));
+
+        const rows = [];
+        rows.push(`<div class="item"><div class="item-left"><div class="item-title">已解锁结局 ${unlocked} 个</div><div class="item-desc">结局触发总次数 ${triggerTotal}</div></div><span class="tag">统计</span></div>`);
+
+        if(!ids.length){
+          rows.push('<div class="item"><div class="item-left"><div class="item-title">尚未解锁结局</div><div class="item-desc">完成一局后会自动记录结局。</div></div><span class="tag">待解锁</span></div>');
+          list.innerHTML = rows.join("");
+          return;
+        }
+
+        ids.forEach(id=>{
+          const rec = records[id] || {};
+          const meta = ENDING_META[id] || { name:String(rec.name||id), desc:"历史结局", icon:"结" };
+          const name = String(rec.name || meta.name || id);
+          const count = Math.max(0, Number(rec.count || 0));
+          const reason = String(rec.lastReason || "");
+          const source = endingSourceText(rec.lastSource || "");
+          const firstAt = formatEndingTime(rec.firstAt);
+          const lastAt = formatEndingTime(rec.lastAt);
+          const desc = reason ? `${meta.desc} · ${reason}` : meta.desc;
+          rows.push(`<div class="item"><div class="item-left"><div class="item-title">${escapeHtml(meta.icon||"结")} ${escapeHtml(name)}</div><div class="item-desc">${escapeHtml(desc)}<br>首次：${escapeHtml(firstAt)} · 最近：${escapeHtml(lastAt)} · 来源：${escapeHtml(source)}</div></div><span class="tag">触发 ${count} 次</span></div>`);
+        });
+
+        list.innerHTML = rows.join("");
+      }
+
+      function statusByFavor(favor){
+        const v = Number(favor || 0);
+        if(v >= 80) return "\u631a\u53cb";
+        if(v >= 60) return "\u4eb2\u8fd1";
+        if(v >= 40) return "\u719f\u6089";
+        if(v >= 20) return "\u666e\u901a";
+        return "\u51b7\u6de1";
+      }
+      function renderDailyRewards(data){
+        const box = $("dailyRewardList");
+        if(!box) return;
+
+        const u = (data && data.user) || {};
+        const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+        const signedToday = String(u.dailySignedDate || "") === today;
+        const playedToday = String(u.dailyGameDoneDate || "") === today;
+        const achToday = Number(u.achTriggerCount || 0) > 0; // 目前后端无“今日成就”字段，先兜底
+
+        const rewards = [
+          {
+            key: "signin",
+            title: "今日签到",
+            desc: signedToday ? "已领取签到奖励" : "每日首次登录可领取",
+            exp: 60,
+            done: signedToday
+          },
+          {
+            key: "daily_run",
+            title: "每日一局",
+            desc: playedToday ? "今日已完成一局" : "完成任意一局即可领取",
+            exp: 120,
+            done: playedToday
+          },
+          {
+            key: "ach_trigger",
+            title: "触发成就",
+            desc: achToday ? "已满足领取条件" : "今日触发任意成就即可领取",
+            exp: 80,
+            done: achToday
+          }
+        ];
+
+        const doneList = rewards.filter(r => r.done);
+        const todoList = rewards.filter(r => !r.done);
+        const total = doneList.reduce((s, r)=> s + r.exp, 0);
+
+        const renderRow = (r) => `
+          <div class="reward-item ${r.done ? "done" : ""}">
+            <div class="reward-left">
+              <div class="reward-title">${escapeHtml(r.title)}</div>
+              <div class="reward-desc">${escapeHtml(r.desc)}</div>
+            </div>
+            <span class="reward-exp">EXP +${r.exp}</span>
+          </div>
+        `;
+
+        box.innerHTML = `
+          <div class="item" style="background:#f0fdf4;border-color:#bbf7d0;">
+            <div class="item-left">
+              <div class="item-title">已获得奖励（${doneList.length}）</div>
+              <div class="item-desc">今日累计 EXP +${total}</div>
+            </div>
+            <span class="tag">已完成</span>
+          </div>
+          ${doneList.length ? doneList.map(renderRow).join("") : `<div class="empty">今天还没有获得奖励</div>`}
+
+          <div class="item" style="margin-top:6px;background:#fffbeb;border-color:#fde68a;">
+            <div class="item-left">
+              <div class="item-title">等待获得（${todoList.length}）</div>
+              <div class="item-desc">完成对应条件后自动计入</div>
+            </div>
+            <span class="tag">进行中</span>
+          </div>
+          ${todoList.length ? todoList.map(renderRow).join("") : `<div class="empty">今日奖励已全部拿满 🎉</div>`}
+        `;
+      }
+      function renderFriends(){
+        const box = $("friendList");
+        const tip = $("friendPendingTip");
+        if(!box) return;
+
+        const friends = Array.isArray(socialData.friends) ? socialData.friends.slice() : [];
+        const pendingRecv = Array.isArray(socialData.pendingReceived) ? socialData.pendingReceived : [];
+        const pendingSent = Array.isArray(socialData.pendingSent) ? socialData.pendingSent : [];
+
+        if(tip){
+          const limit = Number(socialData.limit || FRIEND_LIMIT);
+          tip.textContent = `当前好友 ${friends.length}/${limit}，收到申请 ${pendingRecv.length} 条，已发送申请 ${pendingSent.length} 条。`;
+        }
+
+        const rows = [];
+
+        if(friends.length){
+          rows.push('<div class="sub" style="margin:8px 0 6px;">已添加好友</div>');
+          rows.push(friends.map(u => {
+            const name = String((u && u.username) || "\u7528\u6237");
+            const uid = String((u && u.uid) || (u && u.id) || "");
+            const since = formatTime(u && u.since);
+            return `<div class="friend-row"><div class="mini-avatar">${(name[0] || "?").toUpperCase()}</div><div><div class="item-title">${escapeHtml(name)}</div><div class="item-desc">UID: ${escapeHtml(uid)} · 成为好友：${escapeHtml(since)}</div></div><span class="tag">好友</span></div>`;
+          }).join(""));
+        }
+
+        if(pendingRecv.length){
+          rows.push('<div class="sub" style="margin:12px 0 6px;">收到的申请（待处理）</div>');
+          rows.push(pendingRecv.map(x => {
+            const u = (x && x.fromUser) || {};
+            const name = String(u.username || "\u7528\u6237");
+            const uid = String(u.uid || u.id || "");
+            const at = formatTime(x && x.createdAt);
+            return `<div class="friend-row"><div class="mini-avatar">${(name[0] || "?").toUpperCase()}</div><div><div class="item-title">${escapeHtml(name)}</div><div class="item-desc">UID: ${escapeHtml(uid)} · 申请时间：${escapeHtml(at)}</div></div><button class="btn" onclick="location.href='/message.html'">去处理</button></div>`;
+          }).join(""));
+        }
+
+        if(pendingSent.length){
+          rows.push('<div class="sub" style="margin:12px 0 6px;">已发送申请（等待对方）</div>');
+          rows.push(pendingSent.map(x => {
+            const u = (x && x.toUser) || {};
+            const name = String(u.username || "\u7528\u6237");
+            const uid = String(u.uid || u.id || "");
+            const at = formatTime(x && x.createdAt);
+            return `<div class="friend-row"><div class="mini-avatar">${(name[0] || "?").toUpperCase()}</div><div><div class="item-title">${escapeHtml(name)}</div><div class="item-desc">UID: ${escapeHtml(uid)} · 发送时间：${escapeHtml(at)}</div></div><span class="tag">待通过</span></div>`;
+          }).join(""));
+        }
+
+        if(!rows.length){
+          box.innerHTML = '<div class="empty">暂无好友，先在上方搜索用户并发送申请。</div>';
+          return;
+        }
+        box.innerHTML = rows.join("");
+      }
+
+      function renderRank(username, data){
+        const box = $("rankList");
+        const user = (data && data.user) || {};
+        const level = Number(user.level || 0);
+        const exp = Number(user.exp || 0);
+        const selfScore = level * 10000 + exp;
+        const rivals = [
+          {name:"\u6821\u56ed\u5b66\u9738", score:selfScore + 1200},
+          {name:"\u793e\u56e2\u8fbe\u4eba", score:selfScore + 450},
+          {name:username, score:selfScore},
+          {name:"\u591c\u8dd1\u9009\u624b", score:Math.max(0, selfScore - 380)},
+          {name:"\u56fe\u4e66\u9986\u5e38\u5ba2", score:Math.max(0, selfScore - 920)}
+        ];
+        rivals.sort((a,b)=>b.score-a.score);
+        box.innerHTML = rivals.map((r, i) => {
+          const lv = Math.floor(r.score / 10000);
+          const ex = r.score % 10000;
+          return `<div class="rank-item"><div class="rank-no ${i===0?"top1":i===1?"top2":i===2?"top3":""}">#${i+1}</div><div><div class="item-title">${r.name}</div><div class="item-desc">Lv.${lv} \u00b7 ${ex} EXP</div></div><span class="tag">\u6392\u540d</span></div>`;
+        }).join("");
+      }
+
+      function initTabs(){
+        const map = {
+          overview: { title:"\u57fa\u672c\u4fe1\u606f", desc:"\u67e5\u770b\u5f53\u524d\u8d26\u53f7\u7684\u57fa\u7840\u4fe1\u606f\u3001\u6210\u957f\u8fdb\u5ea6\u4e0e\u6e38\u620f\u7edf\u8ba1\u3002" },
+          achievements: { title:"\u6210\u5c31", desc:"\u6d4f\u89c8\u5df2\u89e3\u9501\u7684\u6210\u5c31\u548c\u540e\u7eed\u6210\u957f\u65b9\u5411\u3002" },
+          endings: { title:"\u7ed3\u5c40", desc:"\u67e5\u770b\u7ed3\u5c40\u89e3\u9501\u60c5\u51b5\uff0c\u89c4\u5212\u4e0d\u540c\u8def\u7ebf\u3002" },
+          friends: { title:"\u597d\u53cb\u5217\u8868", desc:"\u641c\u7d22\u7528\u6237\u3001\u53d1\u9001\u7533\u8bf7\u5e76\u7ba1\u7406\u597d\u53cb\u5173\u7cfb\u3002" },
+          rank: { title:"\u6392\u884c\u699c", desc:"\u67e5\u770b\u5f53\u524d\u9636\u6bb5\u7684\u6210\u957f\u5bf9\u6bd4\u3002" }
+        };
+        const KEY = "campus_profile_active_panel_v1";
+        const btns = document.querySelectorAll(".menu-btn");
+        const panels = document.querySelectorAll(".panel");
+
+        function ensurePanelVisible(){
+          const hasActive = Array.from(panels).some(p => p.classList.contains("active"));
+          if(hasActive) return;
+          const fallback = document.getElementById("panel-overview") || panels[0];
+          if(fallback) fallback.classList.add("active");
+        }
+
+        function activate(key, opt={}){
+          const k = map[key] ? key : "overview";
+          btns.forEach(x => x.classList.toggle("active", x.dataset.panel === k));
+          panels.forEach(p => p.classList.toggle("active", p.id === ("panel-" + k)));
+          ensurePanelVisible();
+          $("panelTitle").textContent = map[k].title;
+          $("panelDesc").textContent = map[k].desc;
+          if(opt.persist !== false){ try{ sessionStorage.setItem(KEY, k); }catch(_){ } }
+          if(opt.hash !== false){ if(location.hash.slice(1)!==k) history.replaceState(null, "", "#"+k); }
+        }
+
+        btns.forEach(btn => btn.addEventListener("click", ()=>activate(btn.dataset.panel, {persist:true, hash:true})));
+
+        const params = new URLSearchParams(location.search || "");
+        const forceOverview = params.get("from") === "index";
+        let fromHash = (location.hash || "").replace(/^#/, "").trim();
+        let fromStore = "";
+        try{ fromStore = (sessionStorage.getItem(KEY)||"").trim(); }catch(_){ }
+        if(forceOverview){
+          fromHash = "overview";
+          fromStore = "overview";
+        }
+        activate(fromHash || fromStore || "overview", {persist:true, hash:!!fromHash || forceOverview});
+      }
+
+      async function init(){
+        const backBtn = $("backGameBtn");
+        const messageBtn = $("messageBtn");
+        const logoutBtn = $("logoutBtn");
+        const copyUsernameBtn = $("copyUsernameBtn");
+        const copyUidBtn = $("copyUidBtn");
+        const copyUidIconBtn = $("copyUidIconBtn");
+        if(backBtn){ backBtn.textContent = "\u8fd4\u56de\u6e38\u620f"; backBtn.addEventListener("click", ()=>location.href="/index.html"); }
+        if(messageBtn){ messageBtn.textContent = "\u6d88\u606f"; messageBtn.addEventListener("click", ()=>location.href="/message.html"); }
+        if(logoutBtn){ logoutBtn.textContent = "\u9000\u51fa\u767b\u5f55"; logoutBtn.addEventListener("click", ()=>logoutNow()); }
+        if(copyUsernameBtn){ copyUsernameBtn.addEventListener("click", ()=>copyTextWithBtn(copyUsernameBtn, copyUsernameBtn.dataset.copyValue || "", "\u5df2\u590d\u5236\u7528\u6237\u540d")); }
+        if(copyUidBtn){ copyUidBtn.addEventListener("click", ()=>copyTextWithBtn(copyUidBtn, copyUidBtn.dataset.copyValue || "", "\u5df2\u590d\u5236UID")); }
+        if(copyUidIconBtn){
+          copyUidIconBtn.addEventListener("click", ()=>{
+            const uidVal = (copyUidBtn && copyUidBtn.dataset.copyValue) ? copyUidBtn.dataset.copyValue : "";
+            copyTextWithBtn(copyUidIconBtn, uidVal, "✓");
+          });
+        }
+        initTabs();
+
+        let cachedData = null;
+        let cachedName = "";
+        try{
+          const snap = JSON.parse(localStorage.getItem("campus_profile_snapshot_v1") || "null");
+          if(snap && snap.state && typeof snap.state === "object"){
+            cachedData = snap.state;
+            cachedName = String(snap.username || "").trim();
+          }
+        }catch(_){ }
+
+        const fallbackName = (localStorage.getItem("campus_username") || localStorage.getItem("username") || cachedName || "\u7528\u6237").trim() || "\u7528\u6237";
+        if(cachedData){
+          renderUserInfo(fallbackName, cachedData);
+          renderAchievements((cachedData.user || {}));
+          renderEndings((cachedData.user || {}));
+          renderDailyRewards(cachedData);
+          renderFriends();
+          renderRank(fallbackName, cachedData);
+        }
+
+        const token = getToken();
+        if(!token) return redirectLogin();
+
+        let me;
+        try{
+          me = await api("/auth/me");
+        }catch(err){
+          const reason = String((err && err.message) || "");
+          if(reason === "UNAUTHORIZED" || reason === "HTTP_401") return logoutNow();
+          if(!cachedData){
+            const emptyData = { user:{exp:0,level:0,achievements:0,endings:0,friends:0}, npcs:[] };
+            renderUserInfo(fallbackName, emptyData);
+            renderAchievements({});
+            renderEndings({});
+            renderDailyRewards(emptyData);
+            renderFriends();
+            renderRank(fallbackName, {user:{level:0,exp:0}});
+          }
+          return;
+        }
+
+        const user = me.user || {};
+        localStorage.setItem(LOGIN_STATE_KEY, JSON.stringify({
+          userId:user.id,
+          username:user.username||"",
+          email:user.email||"",
+          loginAt:new Date().toISOString()
+        }));
+        localStorage.setItem("campus_username", user.username || "");
+        localStorage.setItem("username", user.username || "");
+
+        let data = cachedData || { user:{ exp:0, level:0, achievements:0, endings:0, friends:0 }, npcs:[] };
+        window.__PROFILE_DATA__ = data;
+        if(!data || typeof data !== "object" || Array.isArray(data)) data = { user:{}, npcs:[] };
+        if(!data.user || typeof data.user !== "object" || Array.isArray(data.user)) data.user = {};
+        try{
+          const s = await api("/state");
+          if(s && s.state && typeof s.state === "object") data = s.state;
+          window.__PROFILE_DATA__ = data;
+        }catch(_){ }
+
+        data.user.uid = String((data.user && data.user.uid) || user.uid || user.id || "");
+        data.user.id = String((data.user && data.user.id) || user.id || data.user.uid || "");
+        const uname = (user.username || fallbackName || "\u7528\u6237").trim() || "\u7528\u6237";
+        renderUserInfo(uname, data);
+        renderAchievements((data.user || {}));
+        renderEndings((data.user || {}));
+        renderDailyRewards(data);
+        renderFriends();
+        renderRank(uname, data);
+
+        const searchBtn = $("friendSearchBtn");
+        const searchInput = $("friendSearchInput");
+        if(searchBtn) searchBtn.addEventListener("click", ()=>{ doFriendSearch(); });
+        if(searchInput) searchInput.addEventListener("keydown", (e)=>{ if(e.key === "Enter") doFriendSearch(); });
+
+        await refreshSocialArea();
+        startSocialRefreshPolling();
+
+        try{
+          localStorage.setItem("campus_profile_snapshot_v1", JSON.stringify({
+            updatedAt: Date.now(),
+            username: uname,
+            avatarUrl: localStorage.getItem("campus_avatar_url") || "",
+            state: JSON.parse(JSON.stringify(data || {}))
+          }));
+        }catch(_){ }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

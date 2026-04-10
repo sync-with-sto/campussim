@@ -1,0 +1,2100 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校园模拟器</title>
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#fff; --line:#e8ecf3; --text:#1f2937;
+      --muted:#6b7280; --pri:#4f46e5; --good:#16a34a; --bad:#dc2626; --warn:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    html{overflow-y:scroll;}
+    body{
+      margin:0;background:var(--bg);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      color:var(--text);
+    }
+    body.danger-flash{ animation: dangerBg 1s infinite; }
+    @keyframes dangerBg{0%{background:#f5f7fb}50%{background:#fff1f2}100%{background:#f5f7fb}}
+
+    .top-nav{
+      position:fixed;left:0;right:0;top:0;height:56px;
+      background:rgba(255,255,255,.92);
+      border-bottom:1px solid #e5e7eb;
+      z-index:10010;
+      display:flex;align-items:center;padding:0 18px;
+      font-weight:700;
+      backdrop-filter: blur(4px);
+    }
+    .top-nav .brand{font-size:16px;}
+     .mail-btn{
+      position:fixed;
+      right:calc(26vw - 46px);
+      top:16px;
+      width:22px;
+      height:22px;
+      border:none;
+      background:transparent;
+      color:#334155;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      z-index:10120;
+      padding:0;
+      box-shadow:none;
+    }
+    .mail-btn:hover{background:transparent;border:none;}
+    .mail-btn svg{width:20px;height:20px;display:block;}
+    .mail-dot{
+      position:absolute;
+      top:-1px;
+      right:-2px;
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:#ef4444;
+      display:none;
+      box-shadow:0 0 0 2px #fff;
+    }
+    .mail-dot.show{display:block;}
+
+    .chat-btn{
+      position:fixed;
+      right:calc(26vw - 78px);
+      top:16px;
+      width:22px;
+      height:22px;
+      border:none;
+      background:transparent;
+      color:#334155;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      z-index:10120;
+      padding:0;
+      box-shadow:none;
+    }
+    .chat-btn:hover{background:transparent;border:none;}
+    .chat-btn svg{width:20px;height:20px;display:block;}
+    .chat-dot{
+      position:absolute;
+      top:-1px;
+      right:-2px;
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:#ef4444;
+      display:none;
+      box-shadow:0 0 0 2px #fff;
+    }
+    .chat-dot.show{display:block;}
+
+    .user-anchor{
+      position:fixed;
+      right:26vw;
+      top:0;
+      width:40px;height:40px;
+      z-index:10040;
+      pointer-events:none;
+    }
+
+    .morph-avatar{
+      position:fixed;left:0;top:0;
+      width:40px;height:40px;border-radius:50%;
+      border:3px solid #fff;
+      background:#e9edff center/cover no-repeat;
+      color:#3730a3;font-weight:800;font-size:20px;
+      display:flex;align-items:center;justify-content:center;
+      z-index:10150;
+      pointer-events:none;
+      will-change: top,left,width,height,font-size;
+      transition:
+        top .80s cubic-bezier(.22,.9,.24,1),
+        left .80s cubic-bezier(.22,.9,.24,1),
+        width .80s cubic-bezier(.22,.9,.24,1),
+        height .80s cubic-bezier(.22,.9,.24,1),
+        font-size .80s cubic-bezier(.22,.9,.24,1);
+    }
+
+    .user-pop{
+      position: fixed;
+      top: 60px;              /* 比导航 56px 略低 */
+      left: 0;
+      width: min(92vw,300px);
+      border:1px solid #e5e7eb;
+      border-radius:14px;
+      background:#fff;
+      z-index: 10100;         /* 高于 top-nav(10010) */
+      opacity:0;
+      transform:translateY(-6px);
+      pointer-events:none;
+      transition:opacity .18s ease,transform .18s ease;
+      overflow:visible;
+    }
+    .user-pop.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+
+    .pop-head-lite{
+        padding:36px 14px 10px;
+        background:#fff;
+        border-bottom:1px solid #eef2f7;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        gap:8px;
+    }
+    .pop-username{
+        font-size:16px;
+        font-weight:400;
+        color:#111827;
+        line-height:1.3;
+        margin-bottom:0;
+        text-align:center;
+    }
+
+    .exp-wrap{display:flex;flex-direction:column;gap:6px;width:190px;margin:0 auto;}
+    .exp-top{display:flex;justify-content:space-between;align-items:center;width:100%}
+    .lv{font-size:14px;font-weight:700;letter-spacing:.3px}
+    .lv.cur{color:#f97316}
+    .lv.next{color:#9ca3af}
+    .exp-bar{height:8px;border-radius:999px;background:#e5e7eb;overflow:hidden;width:100%;}
+    .exp-bar>i{display:block;height:100%;background:#eab308;transition:width .25s ease;}
+    .exp-text{font-size:12px;color:#9ca3af;line-height:1.35;text-align:center;}
+
+    .pop-body-lite{padding:10px 14px 12px}
+    .pop-stats3{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+      text-align:center;
+      margin-bottom:10px;
+    }
+    .pop-stats3 b{
+      display:block;
+      font-size:28px;
+      font-weight:500;
+      color:#111827;
+      line-height:1.2;
+      margin-bottom:4px;
+    }
+    .pop-stats3 span{font-size:13px;color:#6b7280;}
+
+    /* ===== 你要的菜单样式（卡片 hover + 图标布局） ===== */
+    .pop-menu{
+      position: relative;
+      border-top:1px solid #eef2f7;
+      margin-top:2px;
+      padding-top:6px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .menu-item{
+      width:100%;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      border:none;
+      background:transparent;
+      cursor:pointer;
+      padding:12px 14px;
+      font-size:16px;
+      color:#4b5563;
+      border-radius:14px;
+      border-bottom:none;
+      text-align:left;
+      transition:background .18s ease,color .18s ease,transform .12s ease;
+    }
+    .menu-item:hover{
+      background:#e5e7eb;
+      color:#334155;
+    }
+    .menu-item:active{transform:translateY(1px)}
+    .menu-item em{
+      font-style:normal;
+      color:#6b7280;
+      font-size:28px;
+      line-height:1;
+    }
+
+    .menu-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+    .menu-ic{
+      width:28px;
+      height:28px;
+      flex:0 0 28px;
+      color:#6b7280;
+    }
+    .menu-title{
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .menu-theme-value{
+      margin-left:6px;
+      color:#374151;
+    }
+    /* 主题选择面板 */
+    .theme-picker{
+      position: fixed; /* 改为 fixed，按视口精确贴到箭头右侧 */
+      left: 0;
+      top: 0;
+      width: 120px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.12);
+      padding: 6px;
+      display: none;
+      z-index: 99999;
+    }
+    .theme-picker.show{ display:block; }
+
+    .theme-opt{
+      width:100%;
+      text-align:left;
+      border:none;
+      background:transparent;
+      padding:8px 10px;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:14px;
+    }
+    .theme-opt:hover{ background:#f3f4f6; }
+    .top-toast{
+      position:fixed;
+      top:66px;
+      left:50%;
+      transform:translateX(-50%) translateY(-10px);
+      background:#fff;
+      border:1px solid #e5e7eb;
+      border-radius:10px;
+      box-shadow:0 8px 24px rgba(0,0,0,.12);
+      padding:10px 14px;
+      min-width:260px;
+      z-index:10120;
+      opacity:0;
+      pointer-events:none;
+      transition:all .22s ease;
+    }
+    .top-toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(0);
+    }
+    .top-toast .l1{
+      display:flex;align-items:center;gap:6px;
+      font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;
+    }
+    .top-toast .ok{color:#16a34a;font-weight:800;}
+    .top-toast .l2{font-size:13px;color:#4b5563;}
+
+    .app{
+      max-width:1180px;
+      margin:8px auto;
+      padding:56px 12px 8px;
+      height: calc(100vh - 15px);
+      display:grid;
+      grid-template-columns:minmax(320px,340px) minmax(0,1fr);
+      gap:12px;
+      align-items:stretch;
+    }
+
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+    h1{font-size:18px;margin:0 0 8px}
+    h2{font-size:15px;margin:0 0 8px}
+    .small{font-size:12px;color:var(--muted)}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .stat{border:1px solid var(--line);border-radius:10px;padding:8px}
+    .bar{height:8px;background:#eef2ff;border-radius:999px;overflow:hidden;margin-top:6px}
+    .bar>i{display:block;height:100%;background:var(--pri)}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .action-toolbar{margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .action-left,.action-right{display:flex;gap:8px;flex-wrap:wrap}
+    .action-right{margin-left:auto}
+    button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;line-height:1.2}
+    button:hover{border-color:#c7d2fe}
+    button.primary{background:var(--pri);color:#fff;border-color:var(--pri)}
+    button.warn{background:#fff7ed;border-color:#fed7aa}
+    button.exam{background:#ecfeff;border-color:#a5f3fc;color:#0f766e;font-weight:700}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .disabled-hard{pointer-events:none !important;opacity:.45 !important;cursor:not-allowed !important;}
+
+    .list{overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fcfdff;scrollbar-gutter:stable}
+
+    .log{font-size:13px;padding:6px 8px;border-bottom:1px dashed #eef2f7}
+    .log:last-child{border-bottom:none}
+    .good{color:var(--good)} .bad{color:var(--bad)} .warnc{color:var(--warn)} .muted{color:var(--muted)}
+    .debuff-log{background:#fff1f2;border-left:4px solid #e11d48;font-weight:700;color:#9f1239}
+    .delta{background:#eef2ff;border-left:4px solid #6366f1;color:#3730a3}
+    .finance{background:#ecfeff;border-left:4px solid #0891b2;color:#0c4a6e}
+    .npc{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin:6px 0}
+    .pill{font-size:12px;border:1px solid var(--line);padding:2px 8px;border-radius:999px;color:var(--muted)}
+    #npcBox{min-height:140px}
+    .footer{display:flex;gap:8px;flex-wrap:wrap}
+    .notice{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid #fde68a;background:#fffbeb;color:#92400e;font-size:13px}
+    .ap-big{margin-top:10px;border:2px solid #c7d2fe;background:#eef2ff;color:#312e81;border-radius:12px;padding:10px;font-weight:800;font-size:16px;text-align:center;}
+    .danger-top{display:none;position:fixed;left:0;right:0;top:0;z-index:10000;background:#b91c1c;color:#fff;font-weight:900;text-align:center;padding:8px 12px;box-shadow:0 2px 10px rgba(0,0,0,.2);animation: dangerPulse .9s infinite;}
+    @keyframes dangerPulse{0%{opacity:1}50%{opacity:.65}100%{opacity:1}}
+    .debuff-banner{margin-top:10px;border:3px solid #ef4444;background:#fef2f2;color:#7f1d1d;border-radius:10px;padding:10px 12px;font-weight:900;animation:pulseDebuff .8s infinite;}
+    @keyframes pulseDebuff{0%{box-shadow:0 0 0 0 rgba(220,38,38,.45);}70%{box-shadow:0 0 0 12px rgba(220,38,38,0);}100%{box-shadow:0 0 0 0 rgba(220,38,38,0);}}
+    .action-danger{border:2px dashed #ef4444 !important;box-shadow:0 0 0 3px rgba(239,68,68,.15) inset;}
+
+    .modal{
+        display:none;
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,.45);
+        z-index:20000;
+        align-items:center;
+        justify-content:center;
+    }
+
+    .modal-card{
+        width:min(94vw,720px);
+        background:#fff;
+        border-radius:14px;
+        border:2px solid #dbeafe;
+        padding:14px;
+        max-height:86vh;
+        overflow:auto;
+        position:relative;
+        z-index:20001;
+    }
+
+    body.modal-open .user-pop,
+    body.modal-open .morph-avatar,
+    body.modal-open .user-anchor {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    body.modal-open .top-toast {
+        display: none !important;
+    }
+
+    .modal-title{font-weight:800;color:#1d4ed8;margin-bottom:8px}
+    .event-choices{display:flex;gap:8px;flex-wrap:wrap}
+    .hr{border:none;border-top:1px solid var(--line);margin:10px 0}
+
+    .save-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+    .save-item{border:1px solid var(--line);border-radius:10px;padding:8px}
+    .save-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .save-time{font-size:12px;color:var(--muted)}
+    .save-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+    .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+
+    #actionCard{
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #actionCard > *{
+      flex-shrink: 0;
+    }
+    #logBox.list{
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: 100%;
+      overflow: auto;
+    }
+    .app > section.card:first-child{
+      min-height:0;
+      overflow-y:scroll;
+      overflow-x:hidden;
+      scrollbar-gutter:stable;
+      font-size:14px;
+      padding:11px;
+    }
+    .app > section.card:first-child h1{font-size:17px;margin:0 0 6px;}
+    .app > section.card:first-child h2{font-size:15px;margin:9px 0 6px !important;}
+    .app > section.card:first-child .small{font-size:12px;}
+    .app > section.card:first-child .row{gap:6px;}
+    .app > section.card:first-child .stats{gap:6px;}
+    .app > section.card:first-child .stat{padding:7px 8px;}
+    .app > section.card:first-child .ap-big{margin-top:8px;padding:9px;font-size:15px;}
+    .app > section.card:first-child .notice{margin-top:6px;padding:7px 9px;font-size:12px;}
+    .app > section.card:first-child .npc{margin:4px 0;}
+    .app > section.card:first-child .pill{font-size:12px;padding:2px 8px;}
+
+    @media (max-width:920px){
+      .app{grid-template-columns:1fr}
+      #actionCard{height:auto;min-height:0;display:block;}
+      #logBox.list{height:320px;min-height:320px;flex:none;}
+      .action-toolbar{display:block}
+      .action-left,.action-right{margin-top:8px}
+      .action-right{margin-left:0}
+    }
+  </style>
+</head>
+<body>
+
+<div id="topNav" class="top-nav">
+  <div class="brand">&#x6821;&#x56ED;&#x6A21;&#x62DF;&#x5668;</div>
+  <button id="mailBtn" class="mail-btn" type="button" aria-label="&#x6D88;&#x606F;" title="&#x6D88;&#x606F;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"></path>
+      <polyline points="22,7 12,13 2,7"></polyline>
+    </svg>
+    <span id="mailDot" class="mail-dot"></span>
+  </button>
+  <button id="chatBtn" class="chat-btn" type="button" aria-label="&#x597D;&#x53CB;&#x5BF9;&#x8BDD;" title="&#x597D;&#x53CB;&#x5BF9;&#x8BDD;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+      <circle cx="9" cy="7" r="4"></circle>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+    </svg>
+    <span id="chatDot" class="chat-dot"></span>
+  </button>
+</div>
+
+<div id="userAnchor" class="user-anchor" aria-hidden="true"></div>
+<div id="morphAvatar" class="morph-avatar">用</div>
+
+<div id="userPop" class="user-pop" aria-hidden="true">
+  <div class="pop-head-lite">
+    <div id="popUname" class="pop-username">用户</div>
+    <div class="exp-wrap">
+      <div class="exp-top">
+        <span id="popLvCur" class="lv cur">LV0</span>
+        <span id="popLvNext" class="lv next">LV1</span>
+      </div>
+      <div class="exp-bar">
+        <i id="popExpBar" style="width:0%"></i>
+      </div>
+      <div id="popExpText" class="exp-text">当前成长0，距离升级Lv.1 还需1200</div>
+    </div>
+  </div>
+
+  <div class="pop-body-lite">
+    <div class="pop-stats3">
+      <div><b id="popAchCnt">0</b><span>成就</span></div>
+      <div><b id="popEndingCnt">0</b><span>结局</span></div>
+      <div><b id="popFriendCnt">0</b><span>好友</span></div>
+    </div>
+
+    <div class="pop-menu">
+      <button class="menu-item" id="btnProfile">
+        <span class="menu-left">
+          <svg class="menu-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21a8 8 0 0 0-16 0"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span class="menu-title">个人中心</span>
+        </span>
+        <em>›</em>
+      </button>
+
+      <button class="menu-item" id="btnTheme">
+        <span class="menu-left">
+          <svg class="menu-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3c0 .2-.01.39-.01.59A8.2 8.2 0 0 0 19.41 11.8c.2 0 .39 0 .59-.01z"></path>
+          </svg>
+          <span class="menu-title">主题：<span id="themeLabel" class="menu-theme-value">浅色</span></span>
+        </span>
+        <em>›</em>
+      </button>
+      <button class="menu-item danger" id="btnLogout">
+        <span class="menu-left">
+          <svg class="menu-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span class="menu-title">退出登录</span>
+        </span>
+        <em>›</em>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="themePicker" class="theme-picker" aria-hidden="true">
+  <button type="button" class="theme-opt" data-theme="light">浅色</button>
+  <button type="button" class="theme-opt" data-theme="dark">深色</button>
+</div>
+
+<div id="topToast" class="top-toast" aria-live="polite">
+  <div class="l1">登录成功 <span class="ok">✓</span></div>
+  <div id="welcomeLine" class="l2">欢迎您，用户</div>
+</div>
+
+<div id="dangerTop" class="danger-top">🚨 你当前处于DEBUFF状态（生病/高压）！请立即调整行动 🚨</div>
+
+<div class="app">
+  <section class="card">
+    <h1>🎓 校园模拟器</h1>
+    <hr class="hr">
+    <div class="row">
+      <strong id="termText">第1学期 · 第1周</strong>
+      <span class="pill">总周次 <span id="globalWeek">1</span>/40</span>
+    </div>
+    <div class="ap-big">🔋 本周剩余行动值：<span id="ap">8</span> / 8</div>
+    <div class="row" style="margin-top:8px">
+      <span>金钱：¥<strong id="money">1200</strong></span>
+      <span>状态：<strong id="statusText">正常</strong></span>
+    </div>
+    <div id="debuffArea"></div>
+    <div id="examNotice" class="notice" style="display:none;"></div>
+
+    <h2 style="margin-top:12px">基础资源</h2>
+    <div class="stats">
+      <div class="stat">精力 <strong id="energyV">70</strong>/100<div class="bar"><i id="energyBar" style="width:70%"></i></div></div>
+      <div class="stat">心态 <strong id="moodV">70</strong>/100<div class="bar"><i id="moodBar" style="width:70%"></i></div></div>
+    </div>
+
+    <h2 style="margin-top:12px">核心属性</h2>
+    <div class="stats">
+      <div class="stat">学业 <strong id="studyV">20</strong><div class="small">期中线100｜期末线200</div></div>
+      <div class="stat">社交 <strong id="socialV">20</strong><div class="small">实践参考线160</div></div>
+      <div class="stat">体质 <strong id="vitalityV">20</strong><div class="small">期中线100｜期末线200</div></div>
+      <div class="stat">心智 <strong id="wisdomV">20</strong><div class="small">心态建议≥60</div></div>
+    </div>
+
+    <h2 style="margin-top:12px">NPC 好感</h2>
+    <div id="npcBox"></div>
+  </section>
+
+  <section class="card" id="actionCard">
+    <h2>本周行动</h2>
+    <div class="small">每次点击消耗1行动值；行动值归零后点击“结束本周”</div>
+    <div class="btns" style="margin-top:8px">
+      <button data-act="classroom">📍 教室（学业↑）</button>
+      <button data-act="library">📚 图书馆（学业/心智↑）</button>
+      <button data-act="club">🎭 社团（社交/心智↑）</button>
+      <button data-act="gym">🏃 操场健身（体质/心态↑）</button>
+      <button data-act="parttime">💼 校外兼职（金钱↑）</button>
+      <button data-act="dorm_rest">🛏️ 宿舍休息（精力/心态↑）</button>
+      <button data-act="dorm_game">🎮 宿舍游戏（心态↑学业↓）</button>
+      <button data-act="socialize">🍜 约饭送礼（好感↑）</button>
+    </div>
+    <div class="action-toolbar">
+      <div class="action-left">
+        <button id="examBtn" class="exam" disabled>&#x53C2;&#x52A0;&#x672C;&#x5468;&#x8003;&#x8BD5;&#xFF08;&#x4EC5;&#x8003;&#x8BD5;&#x5468;&#x5F00;&#x653E;&#xFF09;</button>
+        <button id="endWeekBtn" class="primary">&#x7ED3;&#x675F;&#x672C;&#x5468;</button>
+        <button id="openSavePanelBtn" title="&#x6253;&#x5F00;&#x5B58;&#x6863;&#x9762;&#x677F;">&#x5B58;&#x6863;</button>
+      </div>
+      <div class="action-right">
+        <button id="endGameBtn" class="warn">&#x7ED3;&#x675F;&#x6E38;&#x620F;</button>
+        <button id="resetBtnInline" class="warn">&#x267B;&#xFE0F; &#x91CD;&#x5F00;</button>
+      </div>
+    </div>
+    <h2 style="margin-top:14px">日志</h2>
+    <div id="logBox" class="list"></div>
+  </section>
+</div>
+
+<div id="eventModal" class="modal"><div class="modal-card"><div class="modal-title">⚠️ 突发事件</div><div id="eventQuestion" style="margin-bottom:10px;line-height:1.7;"></div><div id="eventChoices" class="event-choices"></div><div style="margin-top:8px;font-size:12px;color:#6b7280;">请先做出选择后再继续</div></div></div>
+<div id="noticeModal" class="modal"><div class="modal-card"><div id="noticeTitle" class="modal-title">提醒</div><div id="noticeContent" style="line-height:1.7;white-space:pre-wrap;"></div><div id="noticeExtra" style="margin-top:10px;"></div><div style="margin-top:12px;display:flex;justify-content:flex-end;"><button id="noticeOkBtn" class="primary">我知道了</button></div></div></div>
+<div id="saveModal" class="modal">
+  <div class="modal-card" style="width:min(92vw,560px);">
+    <div class="row" style="margin-bottom:8px;">
+      <div class="modal-title" style="margin:0;">🗂️ 存档管理</div>
+      <button id="closeSavePanelBtn">关闭</button>
+    </div>
+    <div class="save-grid">
+      <div class="save-item"><div class="save-top"><strong>手动槽 1</strong><span id="meta_slot1" class="save-time">空</span></div><div class="save-actions"><button data-save="slot1">💾 存到槽1</button><button data-load="slot1">📂 读槽1</button><button data-del="slot1" class="warn">🗑️ 删槽1</button></div></div>
+      <div class="save-item"><div class="save-top"><strong>手动槽 2</strong><span id="meta_slot2" class="save-time">空</span></div><div class="save-actions"><button data-save="slot2">💾 存到槽2</button><button data-load="slot2">📂 读槽2</button><button data-del="slot2" class="warn">🗑️ 删槽2</button></div></div>
+      <div class="save-item"><div class="save-top"><strong>手动槽 3</strong><span id="meta_slot3" class="save-time">空</span></div><div class="save-actions"><button data-save="slot3">💾 存到槽3</button><button data-load="slot3">📂 读槽3</button><button data-del="slot3" class="warn">🗑️ 删槽3</button></div></div>
+      <div class="save-item" style="background:#f8fafc"><div class="save-top"><strong>自动槽（每周结束自动保存）</strong><span id="meta_auto" class="save-time">空</span></div><div class="save-actions"><button data-load="auto">📂 读取自动槽</button><button data-del="auto" class="warn">🗑️ 清空自动槽</button></div></div>
+    </div>
+    <div class="small mono" style="margin-top:8px;">存档保存在 localStorage（当前浏览器本地）。</div>
+    <div class="footer" style="margin-top:8px"><button id="exportBtn">📤 导出存档(JSON文件)</button><button id="importBtn">📥 导入存档(JSON文件)</button></div>
+  </div>
+</div>
+<input id="importFileInput" type="file" accept=".json,application/json" style="display:none" />
+
+<script>
+(function(){
+  // ===== 登录守卫：未登录禁止进入游戏 =====
+  const LOGIN_STATE_KEY = "campus_login_state_v1";
+  const LOGIN_PAGE = "/login.html";
+  const TOKEN_KEY = "campus_token";
+  const API_BASE = "/api";
+  const LOGIN_WELCOME_KEY = "campus_login_welcome_once_v1";
+
+  function getLoginState(){
+    try{
+      return JSON.parse(localStorage.getItem(LOGIN_STATE_KEY) || "null");
+    }catch(e){
+      return null;
+    }
+  }
+
+  const loginState = getLoginState() || {};
+  const authToken = ((localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || "").trim());
+  if(authToken){
+    try{ localStorage.setItem(TOKEN_KEY, authToken); }catch(_){ }
+    try{ sessionStorage.setItem(TOKEN_KEY, authToken); }catch(_){ }
+  }
+  if(!authToken){
+    try{ localStorage.setItem("campus_debug_last_redirect", "guard_no_token"); }catch(_){ }
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem("campus_username");
+    localStorage.removeItem("username");
+    localStorage.removeItem("campus_profile_snapshot_v1");
+    sessionStorage.removeItem("campus_username");
+    location.replace(LOGIN_PAGE + "?r=guard_no_token&ts=" + Date.now());
+    return;
+  }
+
+  const rememberedUsername = (
+    loginState.username ||
+    localStorage.getItem("campus_username") ||
+    localStorage.getItem("username") ||
+    sessionStorage.getItem("campus_username") ||
+    ""
+  ).trim();
+  if(rememberedUsername){
+    localStorage.setItem("campus_username", rememberedUsername);
+    localStorage.setItem("username", rememberedUsername);
+    sessionStorage.setItem("campus_username", rememberedUsername);
+  }
+
+  const SAVE_PREFIX = "campus_v42_multisave_";
+  const PROFILE_SNAPSHOT_KEY = "campus_profile_snapshot_v1";
+  const SLOT_KEYS = { slot1: SAVE_PREFIX+"slot1", slot2: SAVE_PREFIX+"slot2", slot3: SAVE_PREFIX+"slot3", auto: SAVE_PREFIX+"auto" };
+  const NO_AP2_REMIND_KEY = "campus_no_ap2_remind_v1";
+  const RESET_CONFIRM_SKIP_KEY = "campus_reset_confirm_skip_v1";
+  const CFG = { SUPPORT_MIN:1400,SUPPORT_MAX:1700,FOOD_BASE:560,FOOD_MAX:820,UTIL_MIN:90,UTIL_MAX:160,ATTEND_BASE:80,GAME_CARD_FEE:30,EXAM_PASS:{mid:{academic:100,pe:100},final:{academic:200,pe:200}} };
+  const npcsInit=[{id:"roommateA",name:"室友A（学霸）",favor:20},{id:"roommateB",name:"室友B（游戏宅）",favor:20},{id:"senior",name:"学姐（社团骨干）",favor:15},{id:"counselor",name:"辅导员",favor:15},{id:"junior",name:"神秘同学",favor:10}];
+  function createInitialState(){
+    return {globalWeek:1,term:1,weekInTerm:1,maxGlobalWeek:40,ap:8,apMax:8,energy:70,mood:70,money:1200,study:20,social:20,vitality:20,wisdom:20,sick:false,warningCount:0,lowMoodStreak:0,pendingEvent:null,examsDone:{"1_mid":false,"1_final":false,"2_mid":false,"2_final":false},examScores:{"1_mid":null,"1_final":null,"2_mid":null,"2_final":null},preNoticeShown:{"1_mid":false,"1_final":false,"2_mid":false,"2_final":false},exam1WeekNoticeShown:{"1_mid":false,"1_final":false,"2_mid":false,"2_final":false},examThisWeekNoticeShown:{"1_mid":false,"1_final":false,"2_mid":false,"2_final":false},termGPA:{1:0,2:0},noAp2Reminder:false,monthIndex:1,weekInMonth:1,monthGameCount:0,monthTakeoutCount:0,monthCanteenCount:0,monthFrugalCount:0,remedialWeeks:0,eventCooldown:{},lastRandomEventId:null,eventTriggeredThisWeek:false,runEndingFinalized:false,gameEnded:false,npcs:JSON.parse(JSON.stringify(npcsInit)),logs:[],
+      user:{exp:0,level:0,achievements:0,endings:0,friends:0,dailySignedDate:"",dailyGameDoneDate:"",achTriggerCount:0,achievementLevels:{},achievementTriggerTotals:{},endingTriggerCount:0,endingRecords:{},promptPrefs:{skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false}}
+    };
+  }
+  const state=createInitialState();
+
+  const actions={classroom:{name:"\u6559\u5ba4",do(s){chgRandom(s,{study:+6,energy:-8,mood:-2});}},
+    library:{name:"\u56fe\u4e66\u9986",do(s){chgRandom(s,{study:+5,wisdom:+3,energy:-7});maybe(0.15,()=>npcUp(s,"roommateA",3,"\u548c\u5b66\u9738\u4ea4\u6d41\u4e86\u5b66\u4e60\u65b9\u6cd5"));}},
+    club:{name:"\u793e\u56e2",do(s){chgRandom(s,{social:+6,wisdom:+2,energy:-10,mood:+1});maybe(0.18,()=>npcUp(s,"senior",4,"\u5b66\u59d0\u8ba4\u53ef\u4e86\u4f60\u7684\u6267\u884c\u529b"));}},
+    gym:{name:"\u64cd\u573a\u5065\u8eab",do(s){chgRandom(s,{vitality:+5,mood:+4,energy:-6});}},
+    parttime:{name:"\u6821\u5916\u517c\u804c",do(s){chgRandom(s,{money:+220,energy:-14,study:-1,mood:-1});}},
+    dorm_rest:{name:"\u5bbf\u820d\u4f11\u606f",do(s){chgRandom(s,{energy:+18,mood:+6});s.monthFrugalCount++;}},
+    dorm_game:{name:"\u5bbf\u820d\u6e38\u620f",do(s){chgRandom(s,{mood:+10,study:-2,energy:-4});s.monthGameCount++;npcUp(s,"roommateB",3,"\u548c\u5ba4\u53cbB\u5f00\u9ed1\u66f4\u719f\u4e86");
+      const t=todayStr(); if(s.user.dailyGameDoneDate!==t){s.user.dailyGameDoneDate=t;addUserExp(40,"\u6bcf\u65e5\u5b8c\u6210\u4e00\u5c40\u6e38\u620f");}
+    }},
+    socialize:{name:"\u7ea6\u996d\u9001\u793c",do(s){ const giftCost=randInt(50,80); if(s.money<giftCost){log(`\u94b1\u4e0d\u591f\uff08\u9700CNY ${giftCost}\uff09`,"bad");return{failed:true};} s.money-=giftCost; chgRandom(s,{social:+2,mood:+3}); s.monthTakeoutCount++; const p=randFrom(s.npcs); const favorGain=randInt(4,8); p.favor=clamp(p.favor+favorGain,0,100); addUserExp(randInt(20,35),"\u4e0e\u597d\u53cb\u804a\u5929"); return{ok:true,extra:`\u82b1\u8d39CNY ${giftCost}\uff0c${p.name}\u597d\u611f +${favorGain}`};}}
+  };
+
+  const randomEvents=[
+    {id:"library_seat",q:"图书馆自习区只剩一个插座位，你准备怎么选？",choices:[
+      {t:"早点占位写作业",eff:{study:+4,wisdom:+1,energy:-2},c:"good",post:"学习效率不错。"},
+      {t:"去普通区将就",eff:{study:+2,mood:-1},c:"muted",post:"能学，但体验一般。"},
+      {t:"改去咖啡馆",eff:{study:+2,mood:+3,money:-28},c:"warnc",post:"氛围轻松，成本更高。"}
+    ]},
+    {id:"group_presentation",q:"\u5c0f\u7ec4\u4f5c\u4e1a\u4e34\u65f6\u6539\u4e3a\u4eca\u665a\u8ba8\u8bba\uff0c\u4f60\u7684\u9009\u62e9\u662f\uff1f",choices:[
+      {t:"\u4e3b\u52a8\u7275\u5934\u7ec4\u7ec7",eff:{social:+4,study:+3,energy:-4,mood:-1},c:"good",post:"\u56e2\u961f\u5bf9\u4f60\u66f4\u4fe1\u4efb\u4e86\u3002"},
+      {t:"\u53ea\u505a\u81ea\u5df1\u90a3\u90e8\u5206",eff:{study:+2,energy:-2},c:"muted",post:"\u8fdb\u5ea6\u7a33\u5b9a\u3002"},
+      {t:"\u6539\u7ea6\u5176\u4ed6\u65f6\u95f4",eff:{mood:+1,social:-3},c:"warnc",post:"\u4eba\u60c5\u6709\u70b9\u6263\u5206\u3002"}
+    ]},
+    {id:"mentor_office_hour",q:"导师今天开放答疑时间，你要去吗？",choices:[
+      {t:"带着问题去聊",eff:{study:+5,wisdom:+2,energy:-3},c:"good",post:"理解更深了。"},
+      {t:"跳过，自己消化",eff:{study:+1,mood:+1},c:"muted",post:"节奏比较轻松。"}
+    ]},
+    {id:"rain_commute",q:"下雨天去教学楼，你怎么走？",choices:[
+      {t:"打车赶路（¥26）",eff:{money:-26,energy:+2},c:"warnc",post:"节省了体力。"},
+      {t:"打伞走过去",eff:{energy:-5,vitality:+2,mood:-1},c:"muted",post:"体能还行，但有点狼狈。"},
+      {t:"跟同学拼伞",eff:{social:+2,energy:-1},c:"good",post:"关系更近一点。"}
+    ]},
+    {id:"club_recruit",q:"社团招新人手不够，你要不要搭把手？",choices:[
+      {t:"帮忙组织现场",eff:{social:+5,mood:+2,energy:-4},c:"good",post:"你在社团里更吃得开了。"},
+      {t:"路过围观",eff:{social:+1},c:"muted",post:"了解了一些情况。"},
+      {t:"不参与，休息一下",eff:{energy:+1},c:"muted",post:"等下次机会。"}
+    ]},
+    {id:"parttime_shift",minWeek:3,q:"兼职店临时缺人，店长问你能不能顶一班。",choices:[
+      {t:"去顶班",eff:{money:+180,energy:-8,study:-2},c:"warnc",post:"赚到了钱，但精力受压。"},
+      {t:"婉拒，优先学习",eff:{study:+2,mood:-1},c:"good",post:"学习进度更稳。"}
+    ]},
+    {id:"dorm_powerout",q:"宿舍晚上短时停电，你怎么安排？",choices:[
+      {t:"去自习室继续学",eff:{study:+3,energy:-3},c:"good",post:"计划没断档。"},
+      {t:"和室友聊天",eff:{social:+3,mood:+2},c:"good",post:"心情和关系都有提升。"},
+      {t:"提前睡觉",eff:{energy:+8},c:"muted",post:"第二天状态更好。"}
+    ]},
+    {id:"canteen_newdish",q:"食堂推出新套餐，你今天怎么吃？",choices:[
+      {t:"去食堂尝新（¥12）",eff:{money:-12,mood:+2,vitality:+1},c:"good",post:"性价比不错。",tag:"canteen"},
+      {t:"点外卖（¥25）",eff:{money:-25,mood:+3},c:"warnc",post:"开心了，但花费更高。",tag:"takeout"},
+      {t:"自带简餐",eff:{money:+10,mood:-1},c:"muted",post:"省钱但幸福感一般。"}
+    ]},
+    {id:"campus_run",minWeek:2,q:"晚上有校园夜跑活动，你打算怎么做？",choices:[
+      {t:"报名参加",eff:{vitality:+5,mood:+2,energy:-4},c:"good",post:"体能和状态都提上来了。"},
+      {t:"去旁边散步",eff:{vitality:+2,mood:+1},c:"muted",post:"轻量运动也不错。"},
+      {t:"留在宿舍",eff:{energy:+1},c:"muted",post:"保留体力。"}
+    ]},
+    {id:"scholarship_notice",minWeek:5,q:"奖学金申请通道开启，你要现在准备吗？",choices:[
+      {t:"现在整理材料",eff:{study:+4,wisdom:+2,mood:-1},c:"good",post:"申请更有把握了。"},
+      {t:"周末再弄",eff:{mood:+1},c:"muted",post:"暂时先缓缓。"}
+    ]},
+    {id:"exam_room_notice",minWeek:8,q:"考试教室临时调整，你想先做哪个？",choices:[
+      {t:"立刻去踩点",eff:{wisdom:+3,energy:-2},c:"good",post:"对新场地更熟悉了。"},
+      {t:"自己画路线图",eff:{study:+2,wisdom:+1},c:"muted",post:"心里有数了。"}
+    ]},
+    {id:"room_check",q:"宿舍卫生抽查提前通知，你准备怎么应对？",choices:[
+      {t:"和室友一起打扫",eff:{social:+3,mood:+1,energy:-2},c:"good",post:"合作很顺利。"},
+      {t:"各扫门前雪",eff:{mood:-1},c:"muted",post:"勉强过关。"},
+      {t:"请钟点工（¥35）",eff:{money:-35,energy:+3},c:"warnc",post:"轻松了，但花了一点钱。"}
+    ]}
+  ];
+  const eventChains={};
+  const $=id=>document.getElementById(id);
+  function getStoredUsername(){
+    const a = (localStorage.getItem('campus_username') || '').trim();
+    if(a) return a;
+
+    const b = (localStorage.getItem('username') || '').trim();
+    if(b){
+      localStorage.setItem('campus_username', b);
+      return b;
+    }
+    const c = (sessionStorage.getItem('campus_username') || '').trim();
+    if(c){
+      localStorage.setItem('campus_username', c);
+      return c;
+    }
+    return '';
+  }
+  function syncModalOpenState() {
+    const eventOpen = getComputedStyle($("eventModal")).display !== "none";
+    const noticeOpen = getComputedStyle($("noticeModal")).display !== "none";
+    const saveOpen = getComputedStyle($("saveModal")).display !== "none";
+    const anyOpen = eventOpen || noticeOpen || saveOpen;
+
+    document.body.classList.toggle("modal-open", anyOpen);
+
+    if (anyOpen) {
+      $("userPop").classList.remove("show");
+      $("userPop").setAttribute("aria-hidden", "true");
+      $("topToast").classList.remove("show");
+    }
+  }
+
+  function todayStr(){const d=new Date();const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;}
+  function levelNeed(lv){return 1200 + (lv-1)*450;}
+  const ACH_LEVEL_NAMES = ["\u672a\u89e3\u9501","\u9752\u94dc","\u767d\u94f6","\u9ec4\u91d1","\u94bb\u77f3","\u94c2\u91d1"];
+  const ACH_LEVEL_TRIGGER_REQ = [1,3,6,10,15];
+  const ACH_LEVEL_EXP = [120,180,260,360,480];
+  const ACH_META = {
+    study_runner:{name:"\u52e4\u5b66\u7b03\u884c",desc:"\u6301\u7eed\u8fdb\u884c\u5b66\u4e60\u7c7b\u884c\u52a8",icon:"\u5b66"},
+    study_depth:{name:"\u5b66\u4e1a\u8fdb\u9636",desc:"\u5c06\u5b66\u4e1a\u503c\u63d0\u5347\u5230\u66f4\u9ad8\u9636\u6bb5",icon:"\u8fdb"},
+    social_connector:{name:"\u793e\u4ea4\u8fbe\u4eba",desc:"\u79ef\u6781\u4e0e\u540c\u5b66\u4e92\u52a8\u5efa\u7acb\u5173\u7cfb",icon:"\u4ea4"},
+    friendship_builder:{name:"\u77e5\u5df1\u540c\u884c",desc:"\u5c06\u4efb\u610fNPC\u597d\u611f\u63d0\u5347\u523060",icon:"\u53cb"},
+    fitness_keeper:{name:"\u4f53\u80fd\u5f3a\u5316",desc:"\u575a\u6301\u952b\u70bc\u5e76\u63d0\u5347\u4f53\u8d28",icon:"\u5065"},
+    campus_worker:{name:"\u52e4\u5de5\u5148\u950b",desc:"\u901a\u8fc7\u517c\u804c\u79ef\u7d2f\u793e\u4f1a\u7ecf\u9a8c",icon:"\u5de5"},
+    game_enthusiast:{name:"\u653e\u677e\u6709\u5ea6",desc:"\u9002\u5ea6\u5a31\u4e50\u4fdd\u6301\u72b6\u6001",icon:"\u6e38"},
+    event_responder:{name:"\u4e34\u573a\u5e94\u5bf9",desc:"\u6210\u529f\u5904\u7406\u7a81\u53d1\u4e8b\u4ef6",icon:"\u4e8b"},
+    week_planner:{name:"\u5468\u8ba1\u5212\u6267\u884c",desc:"\u7a33\u5b9a\u63a8\u8fdb\u6bcf\u5468\u8fdb\u5ea6",icon:"\u5468"},
+    month_manager:{name:"\u6708\u5ea6\u7ecf\u8425",desc:"\u5b8c\u6210\u6708\u7ed3\u7b97\u5e76\u7ef4\u6301\u8282\u594f",icon:"\u6708"},
+    budget_keeper:{name:"\u8d22\u52a1\u7ba1\u5bb6",desc:"\u5728\u6708\u7ed3\u7b97\u4e2d\u5b9e\u73b0\u51c0\u7ed3\u4f59",icon:"\u94b1"},
+    savings_manager:{name:"\u50a8\u84c4\u8fbe\u4eba",desc:"\u8d44\u91d1\u79ef\u7d2f\u8fbe\u5230\u8f83\u9ad8\u6c34\u5e73",icon:"\u5e93"},
+    exam_participant:{name:"\u8003\u8bd5\u4e0a\u9635",desc:"\u6309\u65f6\u53c2\u52a0\u8003\u8bd5",icon:"\u8003"},
+    exam_warrior:{name:"\u53cc\u9879\u8fbe\u6807",desc:"\u8003\u8bd5\u5b66\u4e1a\u4e0e\u4f53\u80b2\u53cc\u9879\u901a\u8fc7",icon:"\u80dc"},
+    exam_top:{name:"\u9ad8\u5206\u9009\u624b",desc:"\u5355\u6b21\u8003\u8bd5\u53d6\u5f97\u9ad8\u5206",icon:"\u51a0"}
+  };
+  const ACH_NAME_TO_ID = {};
+  Object.keys(ACH_META).forEach(id=>{ACH_NAME_TO_ID[ACH_META[id].name]=id;});
+
+  function medalByLevel(level){
+    const lv=Math.max(0,Math.min(5,Number(level)||0));
+    return ACH_LEVEL_NAMES[lv]||"\u672a\u89e3\u9501";
+  }
+  function getAchievementLevelByTrigger(triggerCount){
+    const n=Math.max(0,Number(triggerCount)||0);
+    let lv=0;
+    for(let i=0;i<ACH_LEVEL_TRIGGER_REQ.length;i++) if(n>=ACH_LEVEL_TRIGGER_REQ[i]) lv=i+1;
+    return Math.min(5,lv);
+  }
+  function syncAchievementSummary(){
+    if(!state.user) return;
+    const levels=(state.user.achievementLevels&&typeof state.user.achievementLevels==="object"&&!Array.isArray(state.user.achievementLevels))?state.user.achievementLevels:{};
+    const unlocked=Object.keys(levels).reduce((acc,id)=>acc + ((Number(levels[id]||0)>0)?1:0),0);
+    state.user.achievements=unlocked;
+  }
+
+  const ENDING_META = {
+    early_exit:{name:"中途止步",desc:"主动结束本局形成的结局",icon:"停"},
+    steady_progress:{name:"平稳推进",desc:"以稳定状态完成校园阶段",icon:"稳"},
+    scholar_grad:{name:"学术新星",desc:"学业与GPA表现突出",icon:"学"},
+    social_star:{name:"社交之星",desc:"人际网络与关系经营出众",icon:"交"},
+    wealth_planner:{name:"财务规划师",desc:"资金积累与收支管理能力突出",icon:"财"},
+    sport_focus:{name:"体能先锋",desc:"体质成长领跑全局",icon:"体"}
+  };
+  const ENDING_NAME_TO_ID = {};
+  Object.keys(ENDING_META).forEach(id=>{ENDING_NAME_TO_ID[ENDING_META[id].name]=id;});
+
+  function toIsoNow(){ return new Date().toISOString(); }
+
+  function syncEndingSummary(){
+    if(!state.user) return;
+    const records=(state.user.endingRecords&&typeof state.user.endingRecords==="object"&&!Array.isArray(state.user.endingRecords))?state.user.endingRecords:{};
+    const unlocked=Object.keys(records).reduce((sum,id)=>sum + ((Number(records[id]&&records[id].count||0)>0)?1:0),0);
+    if(unlocked>0) state.user.endings=unlocked;
+  }
+
+  function pickEndingByState(triggerType){
+    const gpa1=Number((state.termGPA&&state.termGPA[1])||0);
+    const gpa2=Number((state.termGPA&&state.termGPA[2])||0);
+    const gpaAvg=(gpa1+gpa2)/2;
+    const npcs=Array.isArray(state.npcs)?state.npcs:[];
+    const topFavor=npcs.reduce((m,n)=>Math.max(m,Number(n&&n.favor||0)),0);
+
+    if(triggerType==="manual" && state.globalWeek < state.maxGlobalWeek) return {id:"early_exit", reason:"主动结束当前局"};
+    if(gpaAvg>=3.4 && state.study>=220) return {id:"scholar_grad", reason:"学业与GPA表现优秀"};
+    if(topFavor>=85 && state.social>=180) return {id:"social_star", reason:"社交关系极佳"};
+    if(state.money>=3600) return {id:"wealth_planner", reason:"资金积累充足"};
+    if(state.vitality>=200) return {id:"sport_focus", reason:"体质成长突出"};
+    return {id:"steady_progress", reason:"平稳推进完成阶段"};
+  }
+
+  function finalizeRunEnding(triggerType){
+    ensureStateShape();
+    if(state.runEndingFinalized) return false;
+    const picked=pickEndingByState(triggerType||"natural");
+    unlockEnding(picked.id, picked.reason, triggerType||"natural");
+    state.runEndingFinalized=true;
+    return true;
+  }
+  function addUserExp(amount, reason){
+    if(!amount||amount<=0)return;
+    state.user.exp += amount;
+    log(`⭐ 经验 +${amount}（${reason}）`,"good");
+    while(state.user.exp >= levelNeed(state.user.level)){
+      state.user.exp -= levelNeed(state.user.level);
+      state.user.level += 1;
+      log(`🎉 用户等级提升到 Lv.${state.user.level}`,"good");
+    }
+  }
+  function unlockAchievement(idOrName, reason=""){
+    ensureStateShape();
+    let id = ACH_META[idOrName] ? idOrName : (ACH_NAME_TO_ID[idOrName] || "");
+    if(!id){
+      const raw=String(idOrName||"\u672a\u547d\u540d\u6210\u5c31").trim()||"\u672a\u547d\u540d\u6210\u5c31";
+      id="legacy_"+raw.replace(/[^\w\u4e00-\u9fa5]+/g,"_");
+      if(!ACH_META[id]) ACH_META[id]={name:raw,desc:"\u5386\u53f2\u6210\u5c31",icon:"\u52cb"};
+      ACH_NAME_TO_ID[raw]=id;
+    }
+
+    const levels=state.user.achievementLevels;
+    const triggerTotals=state.user.achievementTriggerTotals;
+    const beforeLevel=Math.max(0,Math.min(5,Number(levels[id]||0)));
+    const beforeTrigger=Math.max(0,Number(triggerTotals[id]||0));
+    const afterTrigger=beforeTrigger+1;
+    triggerTotals[id]=afterTrigger;
+    state.user.achTriggerCount=Math.max(0,Number(state.user.achTriggerCount||0))+1;
+
+    const targetLevel=getAchievementLevelByTrigger(afterTrigger);
+    if(targetLevel<=beforeLevel){
+      syncAchievementSummary();
+      return false;
+    }
+
+    const meta=ACH_META[id]||{name:id,desc:""};
+    for(let lv=beforeLevel+1; lv<=targetLevel && lv<=5; lv++){
+      levels[id]=lv;
+      const exp=ACH_LEVEL_EXP[lv-1]||120;
+      const suffix=reason?`\uff1a${reason}`:"";
+      addUserExp(exp,`\u6210\u5c31\u3010${meta.name}\u3011\u5347\u7ea7\u81f3${medalByLevel(lv)}\uff08Lv.${lv}\uff09${suffix}`);
+      log(`\u6210\u5c31\u3010${meta.name}\u3011\u8fbe\u5230${medalByLevel(lv)}\uff08Lv.${lv}\uff09`,"good");
+    }
+
+    syncAchievementSummary();
+    return true;
+  }
+  function unlockEnding(idOrName, reason="", source=""){
+    ensureStateShape();
+    let id = ENDING_META[idOrName] ? idOrName : (ENDING_NAME_TO_ID[idOrName] || "");
+    if(!id){
+      const raw=String(idOrName||"未命名结局").trim()||"未命名结局";
+      id="legacy_"+raw.replace(/[^\w\u4e00-\u9fa5]+/g,"_");
+      if(!ENDING_META[id]) ENDING_META[id]={name:raw,desc:"历史结局",icon:"结"};
+      ENDING_NAME_TO_ID[raw]=id;
+    }
+
+    const records=state.user.endingRecords;
+    const now=toIsoNow();
+    const meta=ENDING_META[id]||{name:id,desc:""};
+
+    if(!records[id]||typeof records[id]!=="object"||Array.isArray(records[id])){
+      records[id]={id,name:meta.name||id,count:0,firstAt:now,lastAt:now,lastReason:"",lastSource:""};
+    }
+
+    const rec=records[id];
+    const beforeCount=Math.max(0,Number(rec.count||0));
+    rec.id=id;
+    rec.name=String(rec.name||meta.name||id);
+    rec.count=beforeCount+1;
+    if(!rec.firstAt) rec.firstAt=now;
+    rec.lastAt=now;
+    rec.lastReason=String(reason||"");
+    rec.lastSource=String(source||"");
+
+    state.user.endingTriggerCount=Math.max(0,Number(state.user.endingTriggerCount||0))+1;
+    syncEndingSummary();
+
+    if(beforeCount===0){
+      addUserExp(180,`新结局：${rec.name}`);
+      log(`解锁结局：${rec.name}`,"good");
+      return true;
+    }
+
+    addUserExp(90,`结局重现：${rec.name}`);
+    log(`结局重现：${rec.name}（第${rec.count}次）`,"muted");
+    return false;
+  }
+  function refreshUserPop(){
+    const uname = getStoredUsername();
+    $("popUname").textContent = (uname && uname.trim()) ? uname.trim() : '未登录';
+    const lv=state.user.level, need=levelNeed(lv), exp=state.user.exp;
+    const pct=Math.max(0,Math.min(100,Math.round(exp/need*100)));
+    $("popLvCur").textContent=`LV${lv}`;
+    $("popLvNext").textContent=`LV${lv+1}`;
+    $("popExpBar").style.width=pct+"%";
+    $("popExpText").textContent=`当前成长${exp}，距离升级Lv.${lv+1} 还需${Math.max(0,need-exp)}`;
+    $("popAchCnt").textContent=state.user.achievements;
+    $("popEndingCnt").textContent=state.user.endings;
+    $("popFriendCnt").textContent=state.user.friends;
+  }
+
+  let cloudSyncTimer=null;
+  let cloudSyncInFlight=false;
+  let cloudSyncPending=false;
+  let cloudSyncEnabled=false;
+  let messageBadgeTimer=null;
+  let messageBadgeBusy=false;
+  let chatBadgeTimer=null;
+  let chatBadgeBusy=false;
+
+  async function apiCall(path, opts={}){
+    const headers = Object.assign({}, opts.headers || {});
+    headers.Authorization = "Bearer " + authToken;
+    headers["Cache-Control"] = headers["Cache-Control"] || "no-cache";
+    headers.Pragma = headers.Pragma || "no-cache";
+    if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+    const res = await fetch(API_BASE + path, Object.assign({ cache: "no-store" }, opts, { headers }));
+    let data = {};
+    try{ data = await res.json(); }catch(_){}
+    if(!res.ok) throw new Error(data.error || ("HTTP_" + res.status));
+    return data;
+  }
+
+  async function refreshMessageBadge(){
+    const dot = $("mailDot");
+    if(!dot || !authToken) return;
+    if(messageBadgeBusy) return;
+    messageBadgeBusy = true;
+    try{
+      const payload = await apiCall("/messages");
+      const unread = Math.max(0, Number(payload.unreadCount || 0));
+      dot.classList.toggle("show", unread > 0);
+      const btn = $("mailBtn");
+      if(btn) btn.title = unread > 0 ? `\u6d88\u606f\uff08${unread}\u6761\u5f85\u5904\u7406\uff09` : "\u6d88\u606f";
+    }catch(_){
+    }finally{
+      messageBadgeBusy = false;
+    }
+  }
+
+  async function refreshChatBadge(){
+    const dot = $("chatDot");
+    if(!dot || !authToken) return;
+    if(chatBadgeBusy) return;
+    chatBadgeBusy = true;
+    try{
+      const payload = await apiCall("/chat/unread-count");
+      const unread = Math.max(0, Number(payload.unreadCount || 0));
+      dot.classList.toggle("show", unread > 0);
+      const btn = $("chatBtn");
+      if(btn) btn.title = unread > 0 ? `\u597d\u53cb\u5bf9\u8bdd\uff08${unread}\u6761\u672a\u8bfb\uff09` : "\u597d\u53cb\u5bf9\u8bdd";
+    }catch(_){
+    }finally{
+      chatBadgeBusy = false;
+    }
+  }
+
+  function startChatBadgePolling(){
+    refreshChatBadge();
+    if(chatBadgeTimer) clearInterval(chatBadgeTimer);
+    chatBadgeTimer = setInterval(()=>{
+      if(document.visibilityState === "visible") refreshChatBadge();
+    }, 30000);
+    document.addEventListener("visibilitychange", ()=>{
+      if(document.visibilityState === "visible") refreshChatBadge();
+    });
+  }
+
+  function startMessageBadgePolling(){
+    refreshMessageBadge();
+    if(messageBadgeTimer) clearInterval(messageBadgeTimer);
+    messageBadgeTimer = setInterval(()=>{
+      if(document.visibilityState === "visible") refreshMessageBadge();
+    }, 30000);
+    document.addEventListener("visibilitychange", ()=>{
+      if(document.visibilityState === "visible") refreshMessageBadge();
+    });
+  }
+
+  function ensureStateShape(){
+    if(!state.eventCooldown)state.eventCooldown={};
+    if(!("lastRandomEventId" in state))state.lastRandomEventId=null;
+    if(typeof state.eventTriggeredThisWeek!=="boolean")state.eventTriggeredThisWeek=false;
+    if(typeof state.runEndingFinalized!=="boolean")state.runEndingFinalized=false;
+    if(typeof state.gameEnded!=="boolean")state.gameEnded=false;
+    if(!state.exam1WeekNoticeShown)state.exam1WeekNoticeShown={"1_mid":false,"1_final":false,"2_mid":false,"2_final":false};
+    if(!state.examThisWeekNoticeShown)state.examThisWeekNoticeShown={"1_mid":false,"1_final":false,"2_mid":false,"2_final":false};
+    if(!state.user)state.user={exp:0,level:0,achievements:0,endings:0,friends:0,dailySignedDate:"",dailyGameDoneDate:"",achTriggerCount:0,promptPrefs:{skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false}};
+    if(!state.user.promptPrefs||typeof state.user.promptPrefs!=="object"||Array.isArray(state.user.promptPrefs))state.user.promptPrefs={skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false};
+    if(typeof state.user.promptPrefs.skipAp2!=="boolean")state.user.promptPrefs.skipAp2=!!state.noAp2Reminder;
+    if(typeof state.user.promptPrefs.skipResetConfirm!=="boolean")state.user.promptPrefs.skipResetConfirm=false;
+    if(typeof state.user.promptPrefs.skipEndGameConfirm!=="boolean")state.user.promptPrefs.skipEndGameConfirm=false;
+    if(typeof state.user.promptPrefs.skipEndGameDoneNotice!=="boolean")state.user.promptPrefs.skipEndGameDoneNotice=false;
+    state.noAp2Reminder=!!state.user.promptPrefs.skipAp2;
+
+    if(!state.user.achievementLevels||typeof state.user.achievementLevels!=="object"||Array.isArray(state.user.achievementLevels))state.user.achievementLevels={};
+    if(!state.user.achievementTriggerTotals||typeof state.user.achievementTriggerTotals!=="object"||Array.isArray(state.user.achievementTriggerTotals))state.user.achievementTriggerTotals={};
+    Object.keys(state.user.achievementLevels).forEach(k=>{
+      const v=Math.max(0,Math.min(5,Number(state.user.achievementLevels[k]||0)));
+      if(v>0) state.user.achievementLevels[k]=v;
+      else delete state.user.achievementLevels[k];
+    });
+    Object.keys(state.user.achievementTriggerTotals).forEach(k=>{
+      const v=Math.max(0,Number(state.user.achievementTriggerTotals[k]||0));
+      if(v>0) state.user.achievementTriggerTotals[k]=Math.floor(v);
+      else delete state.user.achievementTriggerTotals[k];
+    });
+    syncAchievementSummary();
+
+    if(!state.user.endingRecords||typeof state.user.endingRecords!=="object"||Array.isArray(state.user.endingRecords))state.user.endingRecords={};
+    if(!Number.isFinite(Number(state.user.endingTriggerCount)))state.user.endingTriggerCount=0;
+    Object.keys(state.user.endingRecords).forEach(id=>{
+      const rec=state.user.endingRecords[id];
+      if(!rec||typeof rec!=="object"||Array.isArray(rec)){ delete state.user.endingRecords[id]; return; }
+      const count=Math.max(0,Math.floor(Number(rec.count||0)));
+      if(count<=0){ delete state.user.endingRecords[id]; return; }
+      rec.id=id;
+      rec.name=String(rec.name || (ENDING_META[id]&&ENDING_META[id].name) || id);
+      rec.count=count;
+      rec.firstAt=String(rec.firstAt||"");
+      rec.lastAt=String(rec.lastAt||"");
+      rec.lastReason=String(rec.lastReason||"");
+      rec.lastSource=String(rec.lastSource||"");
+    });
+    syncEndingSummary();
+
+    if(!Array.isArray(state.logs)) state.logs=[];
+
+    // Always normalize NPC list to the canonical 5 entries, preserving existing favor values by id.
+    const curNpcs = Array.isArray(state.npcs) ? state.npcs : [];
+    const byId = Object.create(null);
+    curNpcs.forEach(n=>{ if(n && n.id) byId[n.id]=n; });
+    state.npcs = npcsInit.map(base=>{
+      const hit = byId[base.id] || {};
+      const favorNum = Number(hit.favor);
+      return {
+        id: base.id,
+        name: base.name,
+        favor: clamp(Number.isFinite(favorNum)?favorNum:base.favor, 0, 100)
+      };
+    });
+  }
+
+  function applyRemoteState(remote){
+    if(!remote || typeof remote !== "object" || Array.isArray(remote)) return false;
+    Object.keys(state).forEach(k=>delete state[k]);
+    Object.assign(state, remote);
+    ensureStateShape();
+    return true;
+  }
+
+  function hasGameplayProgress(){
+    if(state.globalWeek!==1||state.term!==1||state.weekInTerm!==1||state.monthIndex!==1||state.weekInMonth!==1) return true;
+    if(state.ap!==state.apMax||state.apMax!==8) return true;
+    if(state.money!==1200||state.energy!==70||state.mood!==70||state.study!==20||state.social!==20||state.vitality!==20||state.wisdom!==20) return true;
+    if(state.sick||!!state.pendingEvent||Number(state.warningCount||0)>0||Number(state.lowMoodStreak||0)>0||Number(state.remedialWeeks||0)>0) return true;
+    if(Number(state.monthGameCount||0)>0||Number(state.monthTakeoutCount||0)>0||Number(state.monthCanteenCount||0)>0||Number(state.monthFrugalCount||0)>0) return true;
+    if(state.lastRandomEventId) return true;
+    if(state.eventCooldown&&Object.keys(state.eventCooldown).length>0) return true;
+    if(state.examsDone&&Object.keys(state.examsDone).some(k=>!!state.examsDone[k])) return true;
+    if(state.termGPA&&Object.keys(state.termGPA).some(k=>Number(state.termGPA[k]||0)>0)) return true;
+    const curNpcs = Array.isArray(state.npcs)?state.npcs:[];
+    const byId = Object.create(null);
+    curNpcs.forEach(n=>{ if(n&&n.id) byId[n.id]=n; });
+    for(const base of npcsInit){
+      const cur=byId[base.id];
+      if(!cur) return true;
+      if(Number(cur.favor)!==Number(base.favor)) return true;
+    }
+    return false;
+  }
+
+  function clearLogsOnRefreshIfNoProgress(){
+    if(!hasGameplayProgress()) state.logs=[];
+  }
+
+  function getPromptPrefs(){
+    ensureStateShape();
+    return state.user.promptPrefs;
+  }
+
+  async function loadCloudState(){
+    try{
+      const me = await apiCall("/auth/me");
+      if(me && me.user){
+        localStorage.setItem("campus_username", me.user.username || "");
+        localStorage.setItem("username", me.user.username || "");
+        localStorage.setItem(LOGIN_STATE_KEY, JSON.stringify({
+          userId: me.user.id,
+          username: me.user.username || "",
+          email: me.user.email || "",
+          loginAt: new Date().toISOString()
+        }));
+      }
+      const payload = await apiCall("/state");
+      if(payload && payload.state) applyRemoteState(payload.state);
+      return true;
+    }catch(err){
+      const reason = String((err && err.message) || "loadCloudState_failed");
+      const mustLogout = (reason === "UNAUTHORIZED" || reason === "HTTP_401");
+      try{ localStorage.setItem("campus_debug_last_redirect", "loadCloudState_" + reason); }catch(_){ }
+      if(mustLogout){
+        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem("campus_login_state_v1");
+        localStorage.removeItem("campus_username");
+        localStorage.removeItem("username");
+        sessionStorage.removeItem("campus_username");
+        location.replace(LOGIN_PAGE + "?r=" + encodeURIComponent(reason) + "&ts=" + Date.now());
+        return false;
+      }
+      ensureStateShape();
+      log("\u4e91\u7aef\u540c\u6b65\u6682\u65f6\u5931\u8d25\uff0c\u5df2\u7ee7\u7eed\u4f7f\u7528\u5f53\u524d\u672c\u5730\u72b6\u6001\u3002","warnc");
+      return true;
+    }
+  }
+
+  async function syncCloudStateNow(){
+    if(!cloudSyncEnabled) return;
+    if(!authToken) return;
+    if(cloudSyncInFlight){
+      cloudSyncPending = true;
+      return;
+    }
+    cloudSyncInFlight = true;
+    try{
+      await apiCall("/state", { method: "PUT", body: JSON.stringify({ state }) });
+    }catch(_){
+    }finally{
+      cloudSyncInFlight = false;
+      if(cloudSyncPending){
+        cloudSyncPending = false;
+        setTimeout(()=>{ syncCloudStateNow(); }, 60);
+      }
+    }
+  }
+
+  function queueCloudSync(){
+    if(!cloudSyncEnabled) return;
+    if(!authToken) return;
+    if(cloudSyncTimer) clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(syncCloudStateNow, 800);
+  }
+
+  function saveProfileSnapshot(){
+    try{
+      const payload={
+        updatedAt:Date.now(),
+        username:getStoredUsername(),
+        avatarUrl:localStorage.getItem("campus_avatar_url")||"",
+        state:JSON.parse(JSON.stringify(state))
+      };
+      localStorage.setItem(PROFILE_SNAPSHOT_KEY,JSON.stringify(payload));
+    }catch(e){}
+  }
+
+  function setThemeLabel(){
+    const lb = $("themeLabel");
+    if(!lb) return;
+    lb.textContent = document.body.classList.contains("theme-dark") ? "深色" : "浅色";
+  }
+
+  (function showLoginToastOnce(){
+    const KEY = "just_logged_in_toast_v1";
+    try{
+      const raw=localStorage.getItem(KEY); if(!raw) return;
+      const data=JSON.parse(raw);
+      if(!data||!data.username||(Date.now()-(data.at||0)>10000)){localStorage.removeItem(KEY);return;}
+      const topToast=$("topToast"),welcomeLine=$("welcomeLine");
+      if(!topToast||!welcomeLine){localStorage.removeItem(KEY);return;}
+      welcomeLine.textContent=`欢迎您，用户${data.username}`;
+      topToast.classList.add("show");
+      setTimeout(()=>topToast.classList.remove("show"),2500);
+      localStorage.removeItem(KEY);
+    }catch(e){localStorage.removeItem(KEY);}
+  })();
+
+  function render(){
+    ensureStateShape();
+    if(state.globalWeek>=state.maxGlobalWeek && !state.runEndingFinalized) finalizeRunEnding("natural");
+    $("globalWeek").textContent=state.globalWeek;
+    $("termText").textContent=`第${state.term}学期 · 第${state.weekInTerm}周（第${state.monthIndex}月·第${state.weekInMonth}周）`;
+    $("ap").textContent=state.ap; $("money").textContent=state.money;
+    $("energyV").textContent=state.energy; $("moodV").textContent=state.mood;
+    $("studyV").textContent=state.study; $("socialV").textContent=state.social;
+    $("vitalityV").textContent=state.vitality; $("wisdomV").textContent=state.wisdom;
+    $("energyBar").style.width=state.energy+"%"; $("moodBar").style.width=state.mood+"%";
+    $("statusText").textContent=state.sick?"生病":(state.mood<30?"压力过高":"正常");
+
+    const danger=state.sick||state.mood<25;
+    $("dangerTop").style.display=danger?"block":"none";
+    document.body.classList.toggle("danger-flash",danger);
+    $("actionCard").classList.toggle("action-danger",danger);
+
+    $("debuffArea").innerHTML=state.sick?`<div class="debuff-banner">🤒 生病DEBUFF：除“宿舍休息”外，其它行动收益减半。</div>`:(state.mood<25?`<div class="debuff-banner" style="border-color:#f59e0b;background:#fffbeb;color:#92400e;">😵 高压DEBUFF：建议休息。</div>`:"");
+
+    const lock=!!state.pendingEvent||state.globalWeek>=state.maxGlobalWeek||!!state.gameEnded;
+    const exam=getExamWindow(), examBtn=$("examBtn");
+    if(exam){examBtn.disabled=lock||!!state.examsDone[exam.key];examBtn.textContent=state.examsDone[exam.key]?"\uD83D\uDCDD \u672C\u5468\u8003\u8BD5\u5DF2\u5B8C\u6210":`\uD83D\uDCDD \u53C2\u52A0${exam.type==="mid"?"\u671F\u4E2D":"\u671F\u672B"}\u8003\u8BD5`;}
+    else{examBtn.disabled=true;examBtn.textContent="\uD83D\uDCDD \u53C2\u52A0\u672C\u5468\u8003\u8BD5\uFF08\u4EC5\u8003\u8BD5\u5468\u5F00\u653E\uFF09";}
+
+    const gap=getExamGapHint();
+    if(gap){$("examNotice").style.display="block";$("examNotice").textContent=gap;} else $("examNotice").style.display="none";
+
+    const npcList = Array.isArray(state.npcs) ? state.npcs : [];
+    $("npcBox").innerHTML=npcList.length
+      ? npcList.map(n=>`<div class="npc"><span>${n.name||"NPC"}</span><span class="pill">${Number.isFinite(Number(n.favor))?Number(n.favor):0}</span></div>`).join("")
+      : `<div class="small muted">暂无NPC数据</div>`;
+    const logs = Array.isArray(state.logs) ? state.logs : [];
+    $("logBox").innerHTML=logs.length
+      ? logs.slice(-300).map(x=>`<div class="log ${x.c||""}">${x.t||""}</div>`).join("")
+      : `<div class="log muted">暂无日志</div>`;
+    $("logBox").scrollTop=$("logBox").scrollHeight;
+
+    document.querySelectorAll("[data-act]").forEach(b=>{const dis=lock||state.ap<=0; b.disabled=dis; b.classList.toggle("disabled-hard", dis);});
+    $("endWeekBtn").disabled=lock; $("endWeekBtn").classList.toggle("disabled-hard", lock);
+    if($("endGameBtn")){ $("endGameBtn").disabled=lock; $("endGameBtn").classList.toggle("disabled-hard", lock); }
+    if($("examBtn")) $("examBtn").classList.toggle("disabled-hard", !!$("examBtn").disabled);
+
+    refreshSaveMetaUI();
+    refreshUserPop();
+    saveProfileSnapshot();
+    queueCloudSync();
+    setThemeLabel();
+    syncModalOpenState();
+  }
+
+  function trackActionAchievement(actionKey){
+    if(actionKey==="classroom"||actionKey==="library") unlockAchievement("study_runner","\u5b66\u4e60\u884c\u52a8");
+    if(actionKey==="socialize"||actionKey==="club") unlockAchievement("social_connector","\u793e\u4ea4\u4e92\u52a8");
+    if(actionKey==="gym") unlockAchievement("fitness_keeper","\u4f53\u80fd\u8bad\u7ec3");
+    if(actionKey==="parttime") unlockAchievement("campus_worker","\u517c\u804c\u5b9e\u8df5");
+    if(actionKey==="dorm_game") unlockAchievement("game_enthusiast","\u4f11\u95f2\u5a31\u4e50");
+  }
+
+  function trackProgressAchievements(){
+    if(state.study>=120) unlockAchievement("study_depth","\u5b66\u4e1a\u503c\u8fbe\u5230120+");
+    if(state.money>=2500) unlockAchievement("savings_manager","\u8d44\u91d1\u8fbe\u52302500+");
+    if((state.npcs||[]).some(n=>Number(n&&n.favor||0)>=60)) unlockAchievement("friendship_builder","NPC\u597d\u611f\u8fbe\u523060+");
+  }
+
+  function doAction(key){
+    if(state.pendingEvent){log("\u6709\u7a81\u53d1\u4e8b\u4ef6\u5f85\u5904\u7406\u3002","warnc");return render();}
+    if(state.ap<=0||state.globalWeek>=state.maxGlobalWeek||state.gameEnded)return;
+    const a=actions[key];
+    if(!a)return;
+    const before=pickStats(state);
+    const result=(state.sick&&key!=="dorm_rest")?doSickAction(a):a.do(state);
+    if(state.remedialWeeks>0&&(key==="classroom"||key==="library")){
+      const b2=pickStats(state);
+      chg(state,{study:+2});
+      log("\u3010\u8865\u6551\u8ba1\u5212\u3011\u5b66\u4e1a+2","good");
+      log(formatDeltaCN(b2,pickStats(state)),"delta");
+    }
+    state.ap-=1;
+    log(`\u4f60\u9009\u62e9\u4e86\u3010${a.name}\u3011\u3002`,"delta");
+    log(formatDeltaCN(before,pickStats(state),result&&result.extra),"delta");
+    postActionCheck();
+    trackActionAchievement(key);
+    trackProgressAchievements();
+    maybeTriggerEvent();
+    if(state.ap===2&&!state.noAp2Reminder)showAp2ReminderModal();
+    render();
+  }
+
+  function markExamAbsent(){
+    const exam=getExamWindow();
+    if(!exam) return false;
+    if(state.examsDone[exam.key]) return false;
+    state.examsDone[exam.key]=true;
+    state.examScores[exam.key]={academicScore:0,peScore:0,total:0};
+    log(`你未参加本周${exam.type==="mid"?"期中":"期末"}考试，按缺考处理：0分。`,"bad");
+    if(exam.type==="mid"){ state.remedialWeeks=2; log("缺考触发补救计划2周。","warnc"); }
+    if(exam.type==="final"){ calcTermGPA(state.term); log(`第${state.term}学期 GPA：${state.termGPA[state.term]}`,"warnc"); }
+    return true;
+  }
+
+  function showExamConfirmModal(onAttend,onAbsent){
+    $("noticeTitle").textContent = "📝 考试周确认";
+    $("noticeContent").textContent = "\u786e\u8ba4\u7ed3\u675f\u5f53\u524d\u8fd9\u4e00\u5c40\u5417\uff1f\u7ed3\u675f\u540e\u4f1a\u7acb\u5373\u7ed3\u675f\u672c\u5c40\u5e76\u9501\u5b9a\u6240\u6709\u884c\u52a8\uff0c\u4e14\u672c\u5c40\u4f5c\u5e9f\uff08\u4e0d\u4fdd\u7559\u672c\u5c40\u5b58\u6863\uff09\u3002";
+    $("noticeExtra").innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;"><button id="examAttendBtn" class="exam">现在参加考试</button><button id="examAbsentBtn" class="warn">缺考（0分）</button></div>`;
+    $("noticeModal").style.display = "flex";
+    syncModalOpenState();
+
+    const okBtn = $("noticeOkBtn");
+    okBtn.style.display = "none";
+
+    const cleanup = ()=>{
+      okBtn.style.display = "";
+      $("noticeExtra").innerHTML = "";
+    };
+
+    $("examAttendBtn").onclick = ()=>{
+      $("noticeModal").style.display = "none";
+      syncModalOpenState();
+      cleanup();
+      if(typeof onAttend === "function") onAttend();
+    };
+
+    $("examAbsentBtn").onclick = ()=>{
+      $("noticeModal").style.display = "none";
+      syncModalOpenState();
+      cleanup();
+      if(typeof onAbsent === "function") onAbsent();
+    };
+  }
+
+  function endWeek(){
+    if(state.gameEnded){log("\u5f53\u524d\u8fd9\u4e00\u5c40\u5df2\u7ed3\u675f\uff0c\u8bf7\u70b9\u51fb\u201c\u91cd\u5f00\u201d\u5f00\u59cb\u65b0\u7684\u4e00\u5c40\u3002","warnc");render();return;}
+    if(state.globalWeek>=state.maxGlobalWeek){log("\u5168\u5e74\u5df2\u7ed3\u675f\uff08\u7b2c40\u5468\uff09\uff0c\u4e0d\u80fd\u518d\u7ed3\u675f\u672c\u5468\u3002\u8bf7\u91cd\u5f00\u6216\u8bfb\u6863\u3002","warnc");render();return;}
+    if(state.pendingEvent){log("\u8bf7\u5148\u5904\u7406\u7a81\u53d1\u4e8b\u4ef6\u3002","warnc");return render();}
+    const exam=getExamWindow();
+    if(exam && !state.examsDone[exam.key]){ showExamConfirmModal(()=>{ takeExam(); },()=>{ markExamAbsent(); render(); }); return; }
+
+    chg(state,{money:+120,energy:+10,mood:+4}); state.ap=state.apMax; decEventCooldowns(); state.eventTriggeredThisWeek=false;
+    if(state.remedialWeeks>0){state.remedialWeeks--;log(`\u8865\u6551\u8ba1\u5212\u5269\u4f59\uff1a${state.remedialWeeks}\u5468`,"muted");}
+    if(state.sick&&state.energy>=60){state.sick=false;log("\u8eab\u4f53\u6062\u590d\u3002","good");}
+    if(state.lowMoodStreak>=3){chg(state,{study:-5,social:-3});log("\u6301\u7eed\u4f4e\u5fc3\u6001\u5bfc\u81f4\u4e0b\u6ed1\u3002","bad");}
+    const didMonthlySettlement = state.weekInMonth===4;
+    if(didMonthlySettlement)monthlySettlement(); else state.weekInMonth++;
+    state.globalWeek++;
+    if(state.globalWeek>=state.maxGlobalWeek) finalizeRunEnding("natural");
+    if(state.weekInTerm===20){if(state.term===1){state.term=2;state.weekInTerm=1;log("===== \u8fdb\u5165\u7b2c2\u5b66\u671f =====","muted");}else state.weekInTerm=20;} else state.weekInTerm++;
+    log(`---- \u8fdb\u5165\u7b2c${state.term}\u5b66\u671f \u7b2c${state.weekInTerm}\u5468 ----`,"muted");
+    unlockAchievement("week_planner","\u5b8c\u6210\u6bcf\u5468\u7ed3\u7b97");
+    if(didMonthlySettlement) unlockAchievement("month_manager","\u5b8c\u6210\u6708\u5ea6\u7ed3\u7b97");
+    trackProgressAchievements();
+    autoSave(); maybeShowExamForecastModal(); maybeShowExam1WeekModal(); maybeShowExamThisWeekModal(); render();
+  }
+
+  function endGameNow(){
+    const prefs=getPromptPrefs();
+
+    const doEnd = ()=>{
+      state.pendingEvent=null;
+      if($("eventModal"))$("eventModal").style.display="none";
+      state.ap=0;
+      state.globalWeek=state.maxGlobalWeek;
+      state.gameEnded=true;
+      finalizeRunEnding("manual");
+      clearAllSavesForVoidRun();
+      log("\u3010\u7ed3\u675f\u6e38\u620f\u3011\u5f53\u524d\u8fd9\u4e00\u5c40\u5df2\u7acb\u5373\u7ed3\u675f\uff0c\u4e14\u5df2\u4f5c\u5e9f\u3002","warnc");
+      if(!getPromptPrefs().skipEndGameDoneNotice){
+        showNotice("\u672c\u5c40\u5df2\u7ed3\u675f","\u5f53\u524d\u8fd9\u4e00\u5c40\u5df2\u7acb\u5373\u7ed3\u675f\uff0c\u4e14\u5df2\u4f5c\u5e9f\u3002\u4f60\u73b0\u5728\u4e0d\u80fd\u7ee7\u7eed\u672c\u5c40\u884c\u52a8\uff1b\u53ef\u70b9\u51fb\u201c\u91cd\u5f00\u201d\u5f00\u59cb\u65b0\u7684\u4e00\u5c40\u3002",`<label style="font-size:13px;display:flex;align-items:center;gap:8px;"><input type="checkbox" id="noMoreEndGameDoneNotice"> \u4e0b\u6b21\u4e0d\u518d\u63d0\u9192</label>`,()=>{
+          const c=document.getElementById("noMoreEndGameDoneNotice");
+          if(c&&c.checked){
+            const p=getPromptPrefs();
+            p.skipEndGameDoneNotice=true;
+            syncCloudStateNow().catch(()=>{});
+          }
+        });
+      }
+      render();
+      syncCloudStateNow().catch(()=>{});
+    };
+
+    if(prefs.skipEndGameConfirm){
+      doEnd();
+      return;
+    }
+
+    $("noticeTitle").textContent = "\u786e\u8ba4\u7ed3\u675f\u6e38\u620f";
+    $("noticeContent").textContent = "\u786e\u8ba4\u7ed3\u675f\u5f53\u524d\u8fd9\u4e00\u5c40\u5417\uff1f\u7ed3\u675f\u540e\u5c06\u65e0\u6cd5\u7ee7\u7eed\u672c\u5c40\u884c\u52a8\uff08\u53ef\u8bfb\u6863\u6216\u91cd\u5f00\uff09\u3002";
+    $("noticeExtra").innerHTML = `<label style="font-size:13px;display:flex;align-items:center;gap:8px;margin-bottom:10px;"><input type="checkbox" id="noMoreEndGameConfirm"> \u4e0b\u6b21\u4e0d\u518d\u63d0\u9192</label><div style="display:flex;gap:8px;justify-content:flex-end;"><button id="endGameCancelBtn">\u53d6\u6d88</button><button id="endGameConfirmBtn" class="warn">\u786e\u8ba4\u7ed3\u675f</button></div>`;
+    $("noticeModal").style.display = "flex";
+    syncModalOpenState();
+
+    const okBtn = $("noticeOkBtn");
+    okBtn.style.display = "none";
+
+    const cleanup = ()=>{
+      okBtn.style.display = "";
+      $("noticeExtra").innerHTML = "";
+    };
+
+    $("endGameCancelBtn").onclick = ()=>{
+      $("noticeModal").style.display = "none";
+      syncModalOpenState();
+      cleanup();
+    };
+
+    $("endGameConfirmBtn").onclick = ()=>{
+      const c = $("noMoreEndGameConfirm");
+      if(c && c.checked) prefs.skipEndGameConfirm=true;
+      $("noticeModal").style.display = "none";
+      syncModalOpenState();
+      cleanup();
+      doEnd();
+    };
+  }
+
+  function takeExam(){ const exam=getExamWindow(); if(!exam)return log("\u672c\u5468\u4e0d\u662f\u8003\u8bd5\u5468\u3002","warnc"),render(); if(state.examsDone[exam.key])return log("\u672c\u5468\u8003\u8bd5\u5df2\u5b8c\u6210\u3002","muted"),render(); const academicScore=clamp(Math.round(state.study*0.7+state.wisdom*0.2+state.mood*0.1),0,300); const peScore=clamp(Math.round(state.vitality*0.75+state.energy*0.15+state.mood*0.1),0,300); const total=Math.round(academicScore*0.7+peScore*0.3), line=CFG.EXAM_PASS[exam.type]; const passA=academicScore>=line.academic, passP=peScore>=line.pe; state.examsDone[exam.key]=true; state.examScores[exam.key]={academicScore,peScore,total}; unlockAchievement("exam_participant","\u53c2\u52a0\u8003\u8bd5"); log(`\u8003\u8bd5\u7ed3\u679c\uff1a\u5b66\u4e1a\u9879${academicScore}/${line.academic}\uff08${passA?"\u901a\u8fc7":"\u672a\u8fbe\u7ebf"}\uff09\uff0c\u4f53\u80b2\u9879${peScore}/${line.pe}\uff08${passP?"\u901a\u8fc7":"\u672a\u8fbe\u7ebf"}\uff09\uff0c\u7efc\u5408${total}\u3002`, passA&&passP?"good":"bad"); if(passA&&passP)unlockAchievement("exam_warrior","\u8003\u8bd5\u53cc\u9879\u901a\u8fc7"); if(total>=240)unlockAchievement("exam_top","\u8003\u8bd5\u7efc\u5408\u9ad8\u5206"); if((!passA||!passP)&&exam.type==="mid"){state.remedialWeeks=2;log("\u542f\u52a8\u8865\u6551\u8ba1\u52122\u5468\u3002","good");} if(exam.type==="final"){calcTermGPA(state.term);log(`\u7b2c${state.term}\u5b66\u671f GPA\uff1a${state.termGPA[state.term]}`,"good");} trackProgressAchievements(); render(); }
+
+  function nowStr(){const d=new Date();const p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
+  function makeSnapshot(){return{meta:{time:nowStr(),week:state.globalWeek,term:state.term,weekInTerm:state.weekInTerm,money:state.money,ver:"v43-file"},data:JSON.parse(JSON.stringify(state))};}
+  function writeSlot(slot){localStorage.setItem(SLOT_KEYS[slot],JSON.stringify(makeSnapshot()));log(`💾 已保存到 ${slot.toUpperCase()}。`,"good");refreshSaveMetaUI();render();}
+  function readSlot(slot){
+    const raw=localStorage.getItem(SLOT_KEYS[slot]);
+    if(!raw){
+      log(`\u69fd\u4f4d ${slot.toUpperCase()} \u4e3a\u7a7a\u3002`,"warnc");
+      return render();
+    }
+
+    const keepPrefs = JSON.parse(JSON.stringify((state.user && state.user.promptPrefs) || {}));
+    try{
+      const pkg=JSON.parse(raw);
+      if(!pkg||!pkg.data)throw new Error("bad save");
+      Object.keys(state).forEach(k=>delete state[k]);
+      Object.assign(state,pkg.data);
+      if(!state.eventCooldown)state.eventCooldown={};
+      if(!("lastRandomEventId" in state))state.lastRandomEventId=null;
+      if(!state.exam1WeekNoticeShown)state.exam1WeekNoticeShown={"1_mid":false,"1_final":false,"2_mid":false,"2_final":false};
+      if(!state.examThisWeekNoticeShown)state.examThisWeekNoticeShown={"1_mid":false,"1_final":false,"2_mid":false,"2_final":false};
+      if(!state.user)state.user={exp:0,level:0,achievements:0,endings:0,friends:0,dailySignedDate:"",dailyGameDoneDate:"",achTriggerCount:0,promptPrefs:{skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false}};
+      if(!state.user.promptPrefs||typeof state.user.promptPrefs!=="object"||Array.isArray(state.user.promptPrefs))state.user.promptPrefs={skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false};
+      state.user.promptPrefs=Object.assign({skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false}, state.user.promptPrefs||{}, keepPrefs||{});
+      state.noAp2Reminder=!!state.user.promptPrefs.skipAp2;
+      ensureStateShape();
+      if(state.pendingEvent)showEventModal(state.pendingEvent);
+      log(`\u5df2\u8bfb\u53d6 ${slot.toUpperCase()}\uff08${pkg.meta?.time||"\u672a\u77e5\u65f6\u95f4"}\uff09\u3002`,"good");
+    }catch(e){
+      log(`\u8bfb\u53d6 ${slot.toUpperCase()} \u5931\u8d25\uff1a\u5b58\u6863\u635f\u574f\u3002`,"bad");
+    }
+    refreshSaveMetaUI();
+    render();
+  }
+  function deleteSlot(slot){localStorage.removeItem(SLOT_KEYS[slot]);log(`🗑️ 已清空 ${slot.toUpperCase()}。`,"muted");refreshSaveMetaUI();render();}
+  function clearAllSavesForVoidRun(){
+    try{
+      ["slot1","slot2","slot3","auto"].forEach(slot=>{
+        const key=SLOT_KEYS[slot];
+        if(key) localStorage.removeItem(key);
+      });
+      refreshSaveMetaUI();
+    }catch(_){}
+  }
+  function autoSave(){localStorage.setItem(SLOT_KEYS.auto,JSON.stringify(makeSnapshot()));log("💾 [自动存档] 本周结束已保存。","muted");refreshSaveMetaUI();}
+  function getSlotMeta(slot){const raw=localStorage.getItem(SLOT_KEYS[slot]);if(!raw)return null;try{const pkg=JSON.parse(raw);return pkg?.meta||null;}catch(_){return null;}}
+  function refreshSaveMetaUI(){["slot1","slot2","slot3","auto"].forEach(slot=>{const el=$("meta_"+slot);if(!el)return;const m=getSlotMeta(slot);el.textContent=m?`${m.time}｜周${m.week}｜T${m.term}-W${m.weekInTerm}｜¥${m.money}`:"空";});}
+  function exportAllSaves(){const bundle={exportedAt:nowStr(),slots:{slot1:localStorage.getItem(SLOT_KEYS.slot1),slot2:localStorage.getItem(SLOT_KEYS.slot2),slot3:localStorage.getItem(SLOT_KEYS.slot3),auto:localStorage.getItem(SLOT_KEYS.auto)}};const text=JSON.stringify(bundle,null,2);const blob=new Blob([text],{type:"application/json;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");const stamp=nowStr().replace(/[:\s]/g,"-");a.href=url;a.download=`campus-save-${stamp}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);log("📤 已导出存档文件。","good");render();}
+  function importAllSaves(){const input=$("importFileInput");if(!input)return;input.value="";input.click();}
+  function doSickAction(actionObj){log("【DEBUFF】收益减半。","debuff-log");const snap=snapshot();const r=actionObj.do(state);halfDelta(snap,state,["study","social","vitality","wisdom","money","mood","energy"]);return r;}
+  function getEventTriggerChance(){
+    if(state.globalWeek<=4) return 0.10;
+    if(state.globalWeek<=12) return 0.14;
+    if(state.globalWeek<=24) return 0.17;
+    return 0.20;
+  }
+  function canTriggerEventNow(){
+    if(state.pendingEvent) return false;
+    if(state.globalWeek>=state.maxGlobalWeek) return false;
+    if(state.globalWeek<2) return false;
+    if(state.eventTriggeredThisWeek) return false;
+    if(state.ap > (state.apMax-2)) return false;
+    return true;
+  }
+  function maybeTriggerEvent(){
+    if(!canTriggerEventNow()) return;
+    if(Math.random()>=getEventTriggerChance()) return;
+    const ev=pickRandomEventWithCooldown();
+    if(!ev)return;
+    state.pendingEvent=ev;
+    state.lastRandomEventId=ev.id;
+    state.eventCooldown[ev.id]=Number(ev.cooldown||6);
+    state.eventTriggeredThisWeek=true;
+    showEventModal(ev);
+  }
+  function pickRandomEventWithCooldown(){
+    let pool=randomEvents.filter(e=>{
+      if(!e||!e.id)return false;
+      if(state.eventCooldown[e.id]) return false;
+      if(typeof e.minWeek==="number" && state.globalWeek<e.minWeek) return false;
+      if(typeof e.maxWeek==="number" && state.globalWeek>e.maxWeek) return false;
+      return true;
+    });
+    const non=pool.filter(e=>e.id!==state.lastRandomEventId);
+    if(non.length)pool=non;
+    return pool.length?randFrom(pool):null;
+  }
+  function showEventModal(ev){
+    $("eventQuestion").textContent=ev.q;
+    const box=$("eventChoices");
+    box.innerHTML="";
+    ev.choices.forEach(ch=>{
+      const b=document.createElement("button");
+      b.textContent=ch.t;
+      b.onclick=()=>{
+        const before=pickStats(state);
+        if(ch.tag==="takeout")state.monthTakeoutCount++;
+        if(ch.tag==="canteen")state.monthCanteenCount++;
+        if(ch.next){
+          log(`\u3010\u7a81\u53d1\u3011${ch.t}`,ch.c||"warnc");
+          state.pendingEvent=eventChains[ch.next];
+          return showEventModal(state.pendingEvent);
+        }
+        chg(state,ch.eff||{});
+        log(`\u3010\u7a81\u53d1\u3011${ch.t}`,ch.c||"warnc");
+        log(`\u3010\u7ed3\u679c\u3011${ch.post||"\u5df2\u7ed3\u7b97"}`,ch.c||"muted");
+        log(formatDeltaCN(before,pickStats(state)),"delta");
+        unlockAchievement("event_responder","\u5904\u7406\u7a81\u53d1\u4e8b\u4ef6");
+        trackProgressAchievements();
+        state.pendingEvent=null;
+        $("eventModal").style.display="none";
+        syncModalOpenState();
+        postActionCheck();
+        render();
+      };
+      box.appendChild(b);
+    });
+    $("eventModal").style.display="flex";
+    syncModalOpenState();
+  }
+  function monthlySettlement(){
+    const support=randInt(CFG.SUPPORT_MIN,CFG.SUPPORT_MAX);
+    const takeoutCount=state.monthTakeoutCount;
+    const canteenCount=state.monthCanteenCount;
+    const frugalCount=state.monthFrugalCount;
+    let food=CFG.FOOD_BASE+takeoutCount*22-canteenCount*10-frugalCount*8;
+    food=clamp(Math.round(food),CFG.FOOD_BASE,CFG.FOOD_MAX);
+    const util=randInt(CFG.UTIL_MIN,CFG.UTIL_MAX),attend=CFG.ATTEND_BASE,gameCard=state.monthGameCount>=3?CFG.GAME_CARD_FEE:0;
+    const net=support-(food+util+attend+gameCard);
+    state.money=Math.max(0,Math.round(state.money+net));
+    log(`\u7b2c${state.monthIndex}\u6708\u7ed3\u7b97\uff1a\u652f\u6301+\u00a5${support}\uff0c\u4f19\u98df-\u00a5${food}\uff0c\u6c34\u7535-\u00a5${util}\uff0c\u51fa\u52e4-\u00a5${attend}\uff0c\u6708\u5361-${gameCard?`\u00a5${gameCard}`:"\u00a50"}\uff0c\u51c0${net>=0?`+\u00a5${net}`:`-\u00a5${Math.abs(net)}`}`,"finance");
+    if(net>=0) unlockAchievement("budget_keeper","\u6708\u7ed3\u7b97\u51c0\u7ed3\u4f59\u4e3a\u6b63");
+    if(takeoutCount===0&&frugalCount>=2) unlockAchievement("savings_manager","\u6708\u5185\u4fdd\u6301\u8282\u5236\u6d88\u8d39");
+    state.monthGameCount=0;state.monthTakeoutCount=0;state.monthCanteenCount=0;state.monthFrugalCount=0;state.monthIndex++;state.weekInMonth=1;
+  }
+  function postActionCheck(){if(state.energy<=0){state.sick=true;chg(state,{mood:-8});log("【DEBUFF】精力透支，生病。","debuff-log");} if(state.mood<25){state.lowMoodStreak++;maybe(0.25,()=>{chg(state,{study:-2});log("心态低迷，学习效率下降。","bad");});} else state.lowMoodStreak=0;}
+  function getExamWindow(){if(state.weekInTerm===10)return{type:"mid",key:`${state.term}_mid`};if(state.weekInTerm===20)return{type:"final",key:`${state.term}_final`};return null;}
+  function getUpcomingExamIn4Weeks(){const ts=[{term:1,week:10,type:"mid",key:"1_mid"},{term:1,week:20,type:"final",key:"1_final"},{term:2,week:10,type:"mid",key:"2_mid"},{term:2,week:20,type:"final",key:"2_final"}];const cur=(state.term===1?state.weekInTerm:20+state.weekInTerm);for(const t of ts){const g=(t.term===1?t.week:20+t.week),d=g-cur;if(d>0&&d<=4)return {...t,inWeeks:d};}return null;}
+  function getExamGapHint(){const u=getUpcomingExamIn4Weeks();if(!u)return"";const line=CFG.EXAM_PASS[u.type];return `📌 距第${u.term}学期${u.type==="mid"?"期中":"期末"}还有${u.inWeeks}周；学业差${Math.max(0,line.academic-state.study)}，体质差${Math.max(0,line.pe-state.vitality)}。`;}
+  function maybeShowExamForecastModal(){const u=getUpcomingExamIn4Weeks();if(!u||state.preNoticeShown[u.key])return;state.preNoticeShown[u.key]=true;showNotice("📣 考试预告",`距离第${u.term}学期${u.type==="mid"?"期中":"期末"}还有 ${u.inWeeks} 周。`);}
+  function maybeShowExam1WeekModal(){const u=getUpcomingExamIn4Weeks();if(!u||u.inWeeks!==1)return;if(state.exam1WeekNoticeShown[u.key])return;state.exam1WeekNoticeShown[u.key]=true;const line=CFG.EXAM_PASS[u.type];const lackA=Math.max(0,line.academic-state.study);const lackP=Math.max(0,line.pe-state.vitality);showNotice("⏰ 考试倒计时：仅剩1周",`第${u.term}学期${u.type==="mid"?"期中":"期末"}考试只剩 1 周。\n当前差距：学业 ${lackA}，体质 ${lackP}。`);log(`【提醒】第${u.term}学期${u.type==="mid"?"期中":"期末"}仅剩1周。`,"warnc");}
+  function maybeShowExamThisWeekModal(){const e=getExamWindow();if(!e)return;if(state.examThisWeekNoticeShown[e.key])return;state.examThisWeekNoticeShown[e.key]=true;showNotice("📝 本周考试提醒",`本周为第${state.term}学期${e.type==="mid"?"期中":"期末"}考试周。\n请点击“参加本周考试”完成考试。`);log(`【提醒】本周是${e.type==="mid"?"期中":"期末"}考试周。`,"warnc");}
+  function showAp2ReminderModal(){
+    const prefs=getPromptPrefs();
+    showNotice("\u23f3 \u884c\u52a8\u503c\u63d0\u9192","\u672c\u5468\u5269\u4f59\u884c\u52a8\u503c\u4e3a2\u3002",`<label style="font-size:13px;display:flex;align-items:center;gap:8px;"><input type="checkbox" id="noMoreAp2"> \u4ee5\u540e\u4e0d\u518d\u63d0\u9192</label>`,()=>{
+      const c=document.getElementById("noMoreAp2");
+      if(c&&c.checked){
+        prefs.skipAp2=true;
+        state.noAp2Reminder=true;
+        log("\u5df2\u5173\u95edAP=2\u63d0\u9192\u3002","muted");
+        render();
+        syncCloudStateNow().catch(()=>{});
+      }
+    });
+  }
+
+  function showNotice(title,content,extraHtml="",onOk){
+    $("noticeTitle").textContent=title||"提醒";
+    $("noticeContent").textContent=content||"";
+    $("noticeExtra").innerHTML=extraHtml||"";
+    $("noticeModal").style.display="flex";
+    syncModalOpenState();
+    $("noticeOkBtn").onclick=()=>{
+      $("noticeModal").style.display="none";
+      syncModalOpenState();
+      if(typeof onOk==="function")onOk();
+    };
+  }
+
+  function pickStats(s){return{study:s.study,social:s.social,vitality:s.vitality,wisdom:s.wisdom,energy:s.energy,mood:s.mood,money:s.money};}
+  function formatDeltaCN(before,after,extra=""){const map={study:"学业",social:"社交",vitality:"体质",wisdom:"心智",energy:"精力",mood:"心态",money:"金钱"},arr=[];for(const k of Object.keys(map)){const d=after[k]-before[k];if(d!==0)arr.push(`${map[k]}${d>0?`+${d}`:d}`);} if(!arr.length)arr.push("无变化");if(extra)arr.push(extra);return "数值变化："+arr.join("，");}
+  function chg(s,d){for(const k in d){s[k]=(s[k]||0)+d[k];} s.energy=clamp(s.energy,0,100);s.mood=clamp(s.mood,0,100);s.study=clamp(s.study,0,300);s.social=clamp(s.social,0,300);s.vitality=clamp(s.vitality,0,300);s.wisdom=clamp(s.wisdom,0,300);s.money=Math.max(0,Math.round(s.money));}
+  function npcUp(s,id,v,msg){const n=s.npcs.find(x=>x.id===id);if(!n)return;n.favor=clamp(n.favor+v,0,100);if(msg)log(`${msg}（${n.name} +${v}）`,"good");}
+  function calcTermGPA(term){const mid=state.examScores[`${term}_mid`]?.total??0,fin=state.examScores[`${term}_final`]?.total??0,score=Math.round(mid*0.4+fin*0.6);state.termGPA[term]=Math.max(0,Math.min(4.0,+(score/75).toFixed(2)));}
+  function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+  function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+  function randFloat(min,max){return Math.random()*(max-min)+min;}
+  function randomizeDelta(delta,minMul=0.75,maxMul=1.25){
+    const out={};
+    for(const k in delta){
+      const base=Number(delta[k]||0);
+      if(!base){out[k]=0;continue;}
+      let v=Math.round(base*randFloat(minMul,maxMul));
+      if(base>0&&v<1)v=1;
+      if(base<0&&v>-1)v=-1;
+      out[k]=v;
+    }
+    return out;
+  }
+  function chgRandom(s,delta,minMul=0.75,maxMul=1.25){chg(s,randomizeDelta(delta,minMul,maxMul));}
+  function maybe(p,fn){if(Math.random()<p)fn();}
+  function randFrom(arr){return arr[(Math.random()*arr.length)|0];}
+  function log(t,c){if(!Array.isArray(state.logs))state.logs=[];state.logs.push({t,c});}
+  function snapshot(){return JSON.parse(JSON.stringify(state));}
+  function halfDelta(before,after,keys){keys.forEach(k=>{const d=after[k]-before[k];after[k]=Math.round(before[k]+d*0.5);});}
+  function decEventCooldowns(){for(const k in state.eventCooldown){state.eventCooldown[k]--;if(state.eventCooldown[k]<=0)delete state.eventCooldown[k];}}
+
+  document.querySelectorAll("[data-act]").forEach(btn=>btn.addEventListener("click",()=>doAction(btn.dataset.act)));
+  $("examBtn").addEventListener("click",takeExam);
+  $("endWeekBtn").addEventListener("click",endWeek);
+  if($("endGameBtn"))$("endGameBtn").addEventListener("click",endGameNow);
+  document.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>writeSlot(b.dataset.save)));
+  document.querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>readSlot(b.dataset.load)));
+  document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{if(confirm(`确认清空 ${b.dataset.del.toUpperCase()} ?`))deleteSlot(b.dataset.del);}));
+  $("exportBtn").addEventListener("click",exportAllSaves);
+  $("importBtn").addEventListener("click",importAllSaves);
+  $("importFileInput").addEventListener("change",async(e)=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{const txt=await file.text();const bundle=JSON.parse(txt);if(!bundle||!bundle.slots)throw new Error("bad format");["slot1","slot2","slot3","auto"].forEach(s=>{if(bundle.slots[s])localStorage.setItem(SLOT_KEYS[s],bundle.slots[s]);});log(`📥 导入完成：${file.name}`,"good");refreshSaveMetaUI();render();}catch(err){log("导入失败：文件不是有效存档JSON。","bad");render();}});
+
+  $("openSavePanelBtn").addEventListener("click",()=>{
+    refreshSaveMetaUI();
+    $("saveModal").style.display="flex";
+    syncModalOpenState();
+  });
+
+  $("closeSavePanelBtn").addEventListener("click",()=>{
+    $("saveModal").style.display="none";
+    syncModalOpenState();
+  });
+
+  $("saveModal").addEventListener("click",(e)=>{
+    if(e.target.id==="saveModal"){
+      $("saveModal").style.display="none";
+      syncModalOpenState();
+    }
+  });
+
+  function resetCurrentRunOnly(){
+    const keepUser = JSON.parse(JSON.stringify(state.user || {}));
+    const fresh = createInitialState();
+    if(keepUser && typeof keepUser === "object" && !Array.isArray(keepUser)){
+      fresh.user = Object.assign({}, fresh.user || {}, keepUser);
+      fresh.user.promptPrefs = Object.assign({skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false}, (fresh.user && fresh.user.promptPrefs) || {});
+    }
+    Object.keys(state).forEach(k=>delete state[k]);
+    Object.assign(state, fresh);
+    ensureStateShape();
+  }
+
+  function handleResetGame(){
+    const doReset = ()=>{
+      resetCurrentRunOnly();
+      log("\u3010\u91cd\u5f00\u3011\u5df2\u5f00\u59cb\u65b0\u7684\u4e00\u5c40\u3002","muted");
+      render();
+      syncCloudStateNow().catch(()=>{});
+    };
+
+    const prefs=getPromptPrefs();
+    if(prefs.skipResetConfirm){
+      doReset();
+      return;
+    }
+
+    $("noticeTitle").textContent = "\u786e\u8ba4\u91cd\u5f00";
+    $("noticeContent").textContent = "\u4ec5\u91cd\u5f00\u5f53\u524d\u8fd9\u4e00\u5c40\uff0c\u5df2\u6709\u624b\u52a8\u5b58\u6863\u4e0d\u4f1a\u88ab\u5220\u9664\u3002";
+    $("noticeExtra").innerHTML = `<label style="font-size:13px;display:flex;align-items:center;gap:8px;margin-bottom:10px;"><input type="checkbox" id="noMoreResetConfirm"> \u4e0b\u6b21\u4e0d\u518d\u63d0\u9192</label><div style="display:flex;gap:8px;justify-content:flex-end;"><button id="resetCancelBtn">\u53d6\u6d88</button><button id="resetConfirmBtn" class="warn">\u786e\u8ba4\u91cd\u5f00</button></div>`;
+    $("noticeModal").style.display = "flex";
+    syncModalOpenState();
+
+    const okBtn = $("noticeOkBtn");
+    okBtn.style.display = "none";
+
+    const cleanup = ()=>{
+      okBtn.style.display = "";
+      $("noticeExtra").innerHTML = "";
+    };
+
+    $("resetCancelBtn").onclick = ()=>{
+      $("noticeModal").style.display = "none";
+      syncModalOpenState();
+      cleanup();
+    };
+
+    $("resetConfirmBtn").onclick = ()=>{
+      const c = $("noMoreResetConfirm");
+      if(c && c.checked) prefs.skipResetConfirm=true;
+      $("noticeModal").style.display = "none";
+      syncModalOpenState();
+      cleanup();
+      doReset();
+    };
+  }
+  const resetBtnInline = $("resetBtnInline");
+  if(resetBtnInline) resetBtnInline.addEventListener("click", handleResetGame);
+  if($("mailBtn")) $("mailBtn").addEventListener("click", ()=>{ location.href=`/message.html?v=${Date.now()}`; });
+  if($("chatBtn")) $("chatBtn").addEventListener("click", ()=>{ location.href=`/chat.html?v=${Date.now()}`; });
+
+  $("btnProfile").addEventListener("click",()=>{ saveProfileSnapshot(); location.href=`/profile.html?from=index&v=${Date.now()}`; });
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.body.classList.toggle("theme-dark", isDark);
+
+    if (isDark) {
+      document.documentElement.style.setProperty("--bg", "#0b1220");
+      document.documentElement.style.setProperty("--card", "#111827");
+      document.documentElement.style.setProperty("--text", "#e5e7eb");
+      document.documentElement.style.setProperty("--line", "#1f2937");
+    } else {
+      document.documentElement.style.setProperty("--bg", "#f5f7fb");
+      document.documentElement.style.setProperty("--card", "#fff");
+      document.documentElement.style.setProperty("--text", "#1f2937");
+      document.documentElement.style.setProperty("--line", "#e8ecf3");
+    }
+
+    localStorage.setItem("campus_theme", isDark ? "dark" : "light");
+    setThemeLabel();
+  }
+
+  (function initThemePicker() {
+    const btn = $("btnTheme");
+    const picker = $("themePicker");
+    const userPop = $("userPop");
+    if (!btn || !picker) return;
+
+    let open = false;
+
+    function placePicker() {
+      const arrow = btn.querySelector("em");
+      const r = (arrow || btn).getBoundingClientRect();
+      const gap = 8;
+
+      // 先确保显示，才能拿到真实尺寸
+      const prevDisplay = picker.style.display;
+      if (!picker.classList.contains("show")) {
+        picker.style.visibility = "hidden";
+        picker.style.display = "block";
+      }
+
+      const pw = picker.offsetWidth || 120;
+      const ph = picker.offsetHeight || 90;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      let left = r.right + gap;
+      let top = r.top + (r.height - ph) / 2;
+
+      if (left + pw > vw - 8) {
+        left = r.left - pw - gap;
+      }
+
+      left = Math.max(8, Math.min(left, vw - pw - 8));
+      top = Math.max(8, Math.min(top, vh - ph - 8));
+
+      picker.style.left = left + "px";
+      picker.style.top = top + "px";
+
+      if (!picker.classList.contains("show")) {
+        picker.style.display = prevDisplay || "";
+        picker.style.visibility = "";
+      }
+    }
+
+    function showPicker() {
+      placePicker();
+      picker.classList.add("show");
+      picker.setAttribute("aria-hidden", "false");
+      open = true;
+    }
+
+    function hidePicker() {
+      picker.classList.remove("show");
+      picker.setAttribute("aria-hidden", "true");
+      open = false;
+    }
+
+    function togglePicker() {
+      if (open) hidePicker();
+      else showPicker();
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      togglePicker();
+    });
+
+    picker.querySelectorAll(".theme-opt").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        applyTheme(el.dataset.theme);
+        hidePicker();
+      });
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!open) return;
+      if (!picker.contains(e.target) && !btn.contains(e.target)) {
+        hidePicker();
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (open) placePicker();
+    });
+
+    window.addEventListener("scroll", function () {
+      if (open) placePicker();
+    }, true);
+
+    // 如果用户菜单被隐藏，顺手把主题菜单也隐藏
+    if (userPop) {
+      const observer = new MutationObserver(function () {
+        const hidden =
+          userPop.getAttribute("aria-hidden") === "true" ||
+          !userPop.classList.contains("show");
+
+        if (hidden && open) {
+          hidePicker();
+        }
+      });
+
+      observer.observe(userPop, {
+        attributes: true,
+        attributeFilter: ["class", "aria-hidden"]
+      });
+    }
+
+    const saved = localStorage.getItem("campus_theme");
+    if (saved === "dark" || saved === "light") {
+      applyTheme(saved);
+    } else {
+      setThemeLabel();
+    }
+  })();
+
+  $("btnLogout").addEventListener("click",()=>{
+    if(!confirm("确认退出登录？")) return;
+    fetch(API_BASE + "/auth/logout", {method:"POST", headers:{Authorization:"Bearer "+authToken}}).catch(()=>{});
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem("campus_login_state_v1");
+    localStorage.removeItem("campus_username");
+    localStorage.removeItem("campus_avatar_url");
+    localStorage.removeItem("username");
+    localStorage.removeItem("campus_profile_snapshot_v1");
+    sessionStorage.removeItem("campus_username");
+    location.replace("/login.html");
+  });
+
+  (function initAvatarNav(){
+    const topNav = document.getElementById('topNav');
+    const anchor = document.getElementById('userAnchor');
+    const avatar = document.getElementById('morphAvatar');
+    const pop = document.getElementById('userPop');
+    const btnTheme = document.getElementById('btnTheme');
+    const themePicker = document.getElementById('themePicker');
+    const uname = getStoredUsername();
+    const displayName = (uname && uname.trim()) ? uname.trim() : '未登录';
+    const avatarUrl = localStorage.getItem('campus_avatar_url') || '';
+    const first = (displayName[0] || '用').toUpperCase();
+    document.getElementById('popUname').textContent = displayName;
+    if (avatarUrl) { avatar.style.backgroundImage = `url('${avatarUrl}')`; avatar.textContent = ''; }
+    else { avatar.textContent = first; }
+    const BASE_SIZE=40, ACTIVE_SIZE=84, BASE_FONT=20, ACTIVE_FONT=34;
+    const BASE_RING=2, ACTIVE_RING=0;
+    let baseLeft=0, baseTop=0, activeLeft=0, activeTop=0, isOpen=false, rafLock=false;
+    function setAnchorAtNavCenter(){
+      const navRect = topNav.getBoundingClientRect();
+      anchor.style.top = `${navRect.top + (navRect.height - 40)/2}px`;
+    }
+    function placeAvatarAtAnchor(){
+      const a = anchor.getBoundingClientRect();
+      baseLeft = a.left + (a.width-BASE_SIZE)/2;
+      baseTop  = a.top + (a.height-BASE_SIZE)/2;
+      if(!isOpen){
+        avatar.style.left = `${baseLeft}px`;
+        avatar.style.top = `${baseTop}px`;
+        avatar.style.width = `${BASE_SIZE}px`;
+        avatar.style.height = `${BASE_SIZE}px`;
+        avatar.style.fontSize = `${BASE_FONT}px`;
+      }
+    }
+    function placePopTopUnderNav(){
+      const navRect = topNav.getBoundingClientRect();
+      pop.style.top = `${Math.round(navRect.bottom + 8)}px`;
+    }
+    function placePopCenterUnderAvatar(){
+      const avatarCenterX = baseLeft + BASE_SIZE/2;
+      const popWidth = Math.min(window.innerWidth*0.92, 300);
+      let left = avatarCenterX - popWidth/2;
+      left = Math.max(8, Math.min(left, window.innerWidth - popWidth - 8));
+      pop.style.left = `${left}px`;
+    }
+    function computeActivePos(){
+      const p = pop.getBoundingClientRect();
+      const popCenterX = p.left + p.width / 2;
+      activeLeft = popCenterX - ACTIVE_SIZE / 2;
+      const AVATAR_DROP = -6;
+      activeTop = (p.top - 6) - ACTIVE_SIZE / 2 + AVATAR_DROP;
+    }
+    function showAll(){
+      if (document.body.classList.contains("modal-open")) return;
+      if (isOpen) return;
+      placePopTopUnderNav();
+      placePopCenterUnderAvatar();
+      computeActivePos();
+      isOpen = true;
+      pop.classList.add('show');
+      pop.setAttribute('aria-hidden','false');
+      avatar.style.width=`${ACTIVE_SIZE}px`;
+      avatar.style.height=`${ACTIVE_SIZE}px`;
+      avatar.style.fontSize=`${ACTIVE_FONT}px`;
+      avatar.style.left=`${activeLeft}px`;
+      avatar.style.top=`${activeTop}px`;
+    }
+    function hideAll(){
+      if(!isOpen) return;
+      isOpen = false;
+      pop.classList.remove('show');
+      pop.setAttribute('aria-hidden','true');
+      avatar.style.width=`${BASE_SIZE}px`;
+      avatar.style.height=`${BASE_SIZE}px`;
+      avatar.style.fontSize=`${BASE_FONT}px`;
+      avatar.style.left=`${baseLeft}px`;
+      avatar.style.top=`${baseTop}px`;
+    }
+    function inRectWithRing(x,y,rect,ring){
+      return x>=rect.left-ring && x<=rect.right+ring && y>=rect.top-ring && y<=rect.bottom+ring;
+    }
+    function handlePointerMove(x,y){
+      if (document.body.classList.contains("modal-open")) {
+        hideAll();
+        return;
+      }
+      const themeOpen = !!(themePicker && themePicker.classList.contains("show"));
+      // 主题面板打开时：鼠标在主题按钮/主题面板上 => 不触发收起
+      if (themeOpen) {
+        const tr = themePicker.getBoundingClientRect();
+        const br = btnTheme ? btnTheme.getBoundingClientRect() : null;
+        const hitTheme = inRectWithRing(x, y, tr, 2);
+        const hitBtnTheme = br ? inRectWithRing(x, y, br, 2) : false;
+        if (hitTheme || hitBtnTheme) return;
+      }
+      if(!isOpen){
+        const baseRect={left:baseLeft,top:baseTop,right:baseLeft+BASE_SIZE,bottom:baseTop+BASE_SIZE};
+        if(inRectWithRing(x,y,baseRect,BASE_RING)) showAll();
+        return;
+      }
+      const avatarRect={left:activeLeft,top:activeTop,right:activeLeft+ACTIVE_SIZE,bottom:activeTop+ACTIVE_SIZE};
+      const popRect=pop.getBoundingClientRect();
+      const hitAvatar=inRectWithRing(x,y,avatarRect,ACTIVE_RING);
+      const hitPop=inRectWithRing(x,y,popRect,0);
+      const hitTheme = themeOpen ? inRectWithRing(x, y, themePicker.getBoundingClientRect(), 2) : false;
+      const hitBtnTheme = btnTheme ? inRectWithRing(x, y, btnTheme.getBoundingClientRect(), 2) : false;
+      if(!(hitAvatar||hitPop||hitTheme||hitBtnTheme)) hideAll();
+    }
+    window.addEventListener('pointermove',(e)=>{
+      if(rafLock) return;
+      rafLock=true;
+      requestAnimationFrame(()=>{
+        handlePointerMove(e.clientX,e.clientY);
+        rafLock=false;
+      });
+    });
+    // 点击主题按钮时，确保已展开（兜底）
+    if (btnTheme) {
+      btnTheme.addEventListener("pointerdown", () => {
+        if (!isOpen) showAll();
+      });
+    }
+    window.addEventListener('resize',()=>{
+      setAnchorAtNavCenter();
+      placeAvatarAtAnchor();
+      placePopTopUnderNav();
+      placePopCenterUnderAvatar();
+      if(isOpen){
+        computeActivePos();
+        avatar.style.left=`${activeLeft}px`;
+        avatar.style.top=`${activeTop}px`;
+      }
+    });
+    setAnchorAtNavCenter();
+    placeAvatarAtAnchor();
+    placePopTopUnderNav();
+    placePopCenterUnderAvatar();
+  })();
+
+  function dailySignIn(){
+    const t=todayStr();
+    if(state.user.dailySignedDate!==t){
+      state.user.dailySignedDate=t;
+      addUserExp(60,"每日签到");
+    }
+  }
+
+  function warmRenderFromSnapshot(){
+    try{
+      const raw = localStorage.getItem(PROFILE_SNAPSHOT_KEY);
+      if(raw){
+        const snap = JSON.parse(raw);
+        if(snap && snap.state && typeof snap.state === "object" && !Array.isArray(snap.state)){
+          applyRemoteState(snap.state);
+        }else{
+          ensureStateShape();
+        }
+      }else{
+        ensureStateShape();
+      }
+    }catch(_){
+      ensureStateShape();
+    }
+    clearLogsOnRefreshIfNoProgress();
+    render();
+  }
+
+  async function bootstrap(){
+    const ok = await loadCloudState();
+    if(!ok) return;
+    cloudSyncEnabled = true;
+    dailySignIn();
+    startMessageBadgePolling();
+    startChatBadgePolling();
+    clearLogsOnRefreshIfNoProgress();
+    const shouldShowWelcome = sessionStorage.getItem(LOGIN_WELCOME_KEY) === "1";
+    if(shouldShowWelcome){
+      log("\u6b22\u8fce\u56de\u6765\uff0c\u5df2\u542f\u7528\u4e91\u5b58\u6863\u3002","muted");
+      sessionStorage.removeItem(LOGIN_WELCOME_KEY);
+    }
+    refreshSaveMetaUI();
+    maybeShowExamThisWeekModal();
+    render();
+  }
+
+  warmRenderFromSnapshot();
+  bootstrap();
+
+  window.CAMPUS_ACH_META = ACH_META;
+  window.CAMPUS_ENDING_META = ENDING_META;
+  window.unlockAchievement = unlockAchievement;
+  window.unlockEnding = unlockEnding;
+})();
+</script>
+</body>
+</html>
+
+
+
+
+

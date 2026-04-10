@@ -1,0 +1,2209 @@
+{
+  "users": [
+    {
+      "id": "u_2c28f6114038e4258004",
+      "username": "ukrlqzk16",
+      "email": "ukrlqzk16@example.com",
+      "salt": "47a8052bab0bedc9f9320c8f84f844de",
+      "passwordHash": "ba78d19855fcad0ff669be8df49242605215fa5fed8f9f8b7ca2c838c25f5baf743ac8be36f77b056a727f1787a31126afcda23d099a5e1e2f2c390cc2497099",
+      "createdAt": "2026-04-07T10:07:45.710Z"
+    },
+    {
+      "id": "u_old_legacy_sl1ihw",
+      "username": "legacy_sl1ihw",
+      "email": "legacy_sl1ihw@example.com",
+      "passwordHash": "712a6c11476a7549e16e8a350743ea86474b3e1b80fe151669ac7cfaca95e7029c196ff88165edfe2d336a55b1bf00e16a956579a3543606fc51191ef5840cc3",
+      "hashType": "scrypt",
+      "salt": "5c2e65b682468c8ed58195e42460986b",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "u_1775052514269",
+      "username": "ddd",
+      "email": "",
+      "passwordHash": "7b2cae612ec0f406ebc943efa499670ae7941bf4805eff1c07beeaf0b8e8625b",
+      "hashType": "legacy_sha256",
+      "salt": "",
+      "createdAt": "2026-04-01T14:08:34.269Z"
+    },
+    {
+      "id": "u_1775054290906",
+      "username": "lmy",
+      "email": "",
+      "passwordHash": "2e89cd177c802432eb79864198bdbc0f7fa090cd8462126b83bcd1c4e3c6a15c811f5f23198136e684f615fa2d30ea207c9eaaf2fce2738bf76bb4c97375f5db",
+      "hashType": "scrypt",
+      "salt": "06da7aee9e9e51bee4123b2f7c5ee052",
+      "createdAt": "2026-04-01T14:38:10.906Z"
+    },
+    {
+      "id": "u_6f2ea105bbc0eae571f5",
+      "username": "diag_mmgppi",
+      "email": "diag_mmgppi@example.com",
+      "salt": "86dbd1e47587b7a7ca148bdb05f3a203",
+      "passwordHash": "0e0f99b5e54902a8d0e30cad62592a36e2cac0636c89c1a9173854d3eb075dafd00e38c474be05473c23129e65e2e36c1ffffc3a9ddea55ec68bf4dbe4a4512b",
+      "hashType": "scrypt",
+      "createdAt": "2026-04-07T15:53:58.790Z"
+    },
+    {
+      "id": "u_d2ac7cb9f14c3da67944",
+      "username": "qa29324807a",
+      "email": "qa29324807a@t.local",
+      "salt": "e0bb65ddeb26600cdcbee62b191b7ead",
+      "passwordHash": "3079513704e64ded2e80cc0ece651e62e4660a3e07e372f91b73f26761054ae3b0948de3a1b35d1b39b5487beae7ad17a101ff1c4738541c9e385b815490751c",
+      "hashType": "scrypt",
+      "createdAt": "2026-04-09T10:08:44.990Z"
+    },
+    {
+      "id": "u_0566a3fafd7dc1501253",
+      "username": "qa29324807b",
+      "email": "qa29324807b@t.local",
+      "salt": "b27d18929fb8f16e0bfee15e045e3cac",
+      "passwordHash": "c5f381af1f13d756e5671ebfaa06b7911fc2d3370bff797183c1ad597eae3c568b53b57f1f4f8d5c2f843bbf2a2305f42a75fe7b6d143d704d13d7b798922a43",
+      "hashType": "scrypt",
+      "createdAt": "2026-04-09T10:08:45.064Z"
+    },
+    {
+      "id": "u_a69245729a72cfb6e498",
+      "username": "qa1775743079a",
+      "email": "",
+      "salt": "d6d7a124b1a5adf49143c39e36b6bbd9",
+      "passwordHash": "38d906684822030859acae5298bff8e35f082ccac58ebfb577e31f1b5bb548007d07dea6e90050d938db69c3f73fb87e02d685b57d22db05da71c845d1702c8a",
+      "hashType": "scrypt",
+      "createdAt": "2026-04-09T13:58:02.150Z"
+    },
+    {
+      "id": "u_86c5d8b8ca2525f46faa",
+      "username": "qa1775743079b",
+      "email": "",
+      "salt": "1c2ed053a5049622738ed4e30e00e795",
+      "passwordHash": "0381de3482ad31bdcf3ffcfdadc2e70dba6087181b3cefe77979cf45009bebebe8c7795caead8bd6bcb7bb6ce0ef5f997e7df64ee58a0b46daa9f226ec5bdda1",
+      "hashType": "scrypt",
+      "createdAt": "2026-04-09T13:58:03.474Z"
+    },
+    {
+      "id": "u_f62295ea2ea79e05210f",
+      "username": "fff",
+      "email": "3010618006@qq.com",
+      "salt": "21a3128056be5c0a4edeb8ccb09a8f0a",
+      "passwordHash": "a477b6bfbf0ca3515cc401faebaa07f83bbcbbf6e8dc5ea67697c8c0dbb64d465c2aa12c49fc378cebad6d871a77572ed263a1180f90a5c77b572d1d6275cb49",
+      "hashType": "scrypt",
+      "createdAt": "2026-04-10T02:34:56.749Z"
+    },
+    {
+      "id": "u_e1c8b009309dd56b6dfa",
+      "username": "aaa",
+      "email": "",
+      "salt": "780332c02a91aa28356ce354313ccc45",
+      "passwordHash": "95bd1f7d15a769aa05a33f7cab901bd72fe46b6cc7e25c23e19791252e431a5cd7e9cdc7d563f17cdf7587cb590aeb6056cc9618c6ff033b0fad7fae25aeacb6",
+      "hashType": "scrypt",
+      "createdAt": "2026-04-10T13:14:49.527Z"
+    }
+  ],
+  "sessions": [
+    {
+      "token": "dcf21d31547b81a03b2d214f4cb0d62065edce884c8efbf263fcf7e7c4dd17df",
+      "userId": "u_2c28f6114038e4258004",
+      "createdAt": "2026-04-07T10:07:51.281Z",
+      "expiresAt": 1778148471281
+    },
+    {
+      "token": "9e3f856837acd6e07d8e84947bab89af9bab6716ececc88cccd171984033fcfe",
+      "userId": "u_old_legacy_sl1ihw",
+      "createdAt": "2026-04-07T12:00:42.318Z",
+      "expiresAt": 1778155242318
+    },
+    {
+      "token": "219f03d88f3af56c25d1682774d1d58a36fd4036bfd08355ddbe9758cc7e8c08",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T12:25:18.196Z",
+      "expiresAt": 1778156718196
+    },
+    {
+      "token": "f882d2cca32d0be6aa4b9f42b4cd495a65e884b5c940669ceaa68f914f001eb5",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T12:25:22.028Z",
+      "expiresAt": 1778156722028
+    },
+    {
+      "token": "92f09262702aef00a295e12cbc0160be96e7a91745a517375e2756d58f8b543f",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T13:42:05.856Z",
+      "expiresAt": 1778161325856
+    },
+    {
+      "token": "4a5a4a139847dc6e181cb05082fd5c2cdd17af745e962b46cbabf6b8684e9492",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T13:42:10.360Z",
+      "expiresAt": 1778161330360
+    },
+    {
+      "token": "f4a6346ef885f0ff84c99e32bbc30d8b16ec61da9cb97b7f16434648c02cc40e",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T13:48:13.775Z",
+      "expiresAt": 1778161693775
+    },
+    {
+      "token": "288364af17298c010dfdfebabc878a2bf2ec998696c27748bba740d33835a8a7",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T13:48:32.135Z",
+      "expiresAt": 1778161712135
+    },
+    {
+      "token": "d8f7c496b26e8e86e91552a47f2d0f0635c83f4f24e1c3466ede918437089cf3",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T13:52:04.904Z",
+      "expiresAt": 1778161924904
+    },
+    {
+      "token": "5bd6d7eb99f70bd468ba199d1641c9f84ad9d8c2d2a2aa4788f1223596d1683c",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T14:23:54.957Z",
+      "expiresAt": 1778163834957
+    },
+    {
+      "token": "95cbe413d29f30b1d595c93323149c924a33cd1cab0a60fd38d0a2bf30a6fa1f",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T14:43:42.329Z",
+      "expiresAt": 1778165022329
+    },
+    {
+      "token": "04a028104e95ab4e439c30a08e9c01b88967e7ab8130e71e9e46581ca67bb089",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T14:48:37.273Z",
+      "expiresAt": 1778165317273
+    },
+    {
+      "token": "b74b829e85cabd415a5397fd26c92ea473c2db14361db9d306d8b3611f2f5e3d",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T15:20:52.233Z",
+      "expiresAt": 1778167252233
+    },
+    {
+      "token": "0ceaf1a8436346e0a759cfd04aa9cb0ef2cacc05b3693adb3c9b975d6bbbe95c",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T15:23:23.985Z",
+      "expiresAt": 1778167403985
+    },
+    {
+      "token": "26aba2fc394056484a47c25e1d1687ee178d113623bb26af54b4fa106507a1d8",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-07T15:37:58.451Z",
+      "expiresAt": 1778168278451
+    },
+    {
+      "token": "05441e2742c89e9d1927adb89db4a4604da4d9d97bf9b8528ff2c8cb5b6adeef",
+      "userId": "u_6f2ea105bbc0eae571f5",
+      "createdAt": "2026-04-07T15:53:59.852Z",
+      "expiresAt": 1778169239852
+    },
+    {
+      "token": "1d43840bdc21d6e3fb247f6c6ca06dedc65ebcc7b43e4b51467cf9c8da2ad3a1",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-08T02:32:02.251Z",
+      "expiresAt": 1778207522251
+    },
+    {
+      "token": "26ce1be41a6c1c39324bb681742d63e090b4d3c1450fa2b7f4a40bfe38fdca8f",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-08T02:56:14.033Z",
+      "expiresAt": 1778208974033
+    },
+    {
+      "token": "f11c4a23b5777774e616760a2e039742893f32ad92ae59cc83151899439fdc40",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-08T04:01:38.284Z",
+      "expiresAt": 1778212898284
+    },
+    {
+      "token": "e8fee3954fea821e708284f1bd8348d16a4a4be56218ede1548560f65924f6ac",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-08T16:01:46.153Z",
+      "expiresAt": 1778256106153
+    },
+    {
+      "token": "6c75e10e22da9f4a8022c707dea9d4968b981029b308439a7d0be0285e7974c3",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-09T04:27:49.055Z",
+      "expiresAt": 1778300869054
+    },
+    {
+      "token": "99d4b49feb0d53ee0d2d6725b965ab5be5ce6fc9719797063a9ae860efe69337",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-09T08:24:03.346Z",
+      "expiresAt": 1778315043346
+    },
+    {
+      "token": "d77559be4ede1148748a306621dbd5e930d7c2e732cfaf5ecc969fc165bf358b",
+      "userId": "u_d2ac7cb9f14c3da67944",
+      "createdAt": "2026-04-09T10:08:45.125Z",
+      "expiresAt": 1778321325125
+    },
+    {
+      "token": "016a61ea3b1208ff97b494d89280aa268547af499dab87d5cf272e90bd15d381",
+      "userId": "u_0566a3fafd7dc1501253",
+      "createdAt": "2026-04-09T10:08:45.182Z",
+      "expiresAt": 1778321325182
+    },
+    {
+      "token": "14450a4db81fee01c04a96469f4614c76e1b16b6d015743f789977fce4e2966b",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-09T12:29:34.040Z",
+      "expiresAt": 1778329774040
+    },
+    {
+      "token": "385ee5c9a87c39c7e4901a97e6e5dfd9ed5e6f4be3822db157cafce3d203a6c4",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-09T13:20:58.572Z",
+      "expiresAt": 1778332858572
+    },
+    {
+      "token": "7f9c6c0456ed6de166f5c262af796f0c195df6461c198b6eda91db40ede65660",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-09T13:21:10.984Z",
+      "expiresAt": 1778332870984
+    },
+    {
+      "token": "e6ea8ef4cd7299c3efd36dd34f94dd7dca796c2161af63bfeb47907a0858d3fb",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-09T13:34:15.657Z",
+      "expiresAt": 1778333655657
+    },
+    {
+      "token": "6b11bb434c63537086ca429632b745332de200d1d058ab6b3546bcae10225a11",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-09T13:35:11.463Z",
+      "expiresAt": 1778333711463
+    },
+    {
+      "token": "ddfd1b9e53b853817aa822923099b5f0ca4360b63f5c2c378fa10a1660fbb703",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-09T13:38:28.149Z",
+      "expiresAt": 1778333908149
+    },
+    {
+      "token": "eee636676ab3b3519a75e21bbf19bb5751358f2f245c831d767fa46c74c418d6",
+      "userId": "u_a69245729a72cfb6e498",
+      "createdAt": "2026-04-09T13:58:04.802Z",
+      "expiresAt": 1778335084802
+    },
+    {
+      "token": "a7c7c36fb96935f2eb6ad54e7cac0cfda336fd178f84e66cb0cf2caad4377f1f",
+      "userId": "u_f62295ea2ea79e05210f",
+      "createdAt": "2026-04-10T02:35:39.421Z",
+      "expiresAt": 1778380539421
+    },
+    {
+      "token": "0bd68f468f5b41d4c159f0d033a32e34cf031dee7dbf55262f8141c6745e8652",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-10T02:36:13.449Z",
+      "expiresAt": 1778380573449
+    },
+    {
+      "token": "c7285143998649d6cd4923dfeb3c63bffaff310b4fd001c8cda6f85c4d8803e1",
+      "userId": "u_f62295ea2ea79e05210f",
+      "createdAt": "2026-04-10T03:36:26.617Z",
+      "expiresAt": 1778384186617
+    },
+    {
+      "token": "434abc9f8ac2a4a16964575d55bb7d2c531fb6b250174df4ceb2564807a0dd67",
+      "userId": "u_1775054290906",
+      "createdAt": "2026-04-10T03:49:27.480Z",
+      "expiresAt": 1778384967480
+    },
+    {
+      "token": "2b99098f456b3b48e544057bc7133dce94b1a3a991be402614f8f783d5335b71",
+      "userId": "u_f62295ea2ea79e05210f",
+      "createdAt": "2026-04-10T04:43:04.376Z",
+      "expiresAt": 1778388184376
+    },
+    {
+      "token": "70c1ce1164b96f90b9d3a72ef20b8b3ae9048f6fe85f1d667cf3ffa5d818edd2",
+      "userId": "u_f62295ea2ea79e05210f",
+      "createdAt": "2026-04-10T12:19:52.742Z",
+      "expiresAt": 1778415592742
+    },
+    {
+      "token": "dedda701464a2953d83aef97cd8d92ad4fda033b7d58c06e29fa56af57586198",
+      "userId": "u_e1c8b009309dd56b6dfa",
+      "createdAt": "2026-04-10T13:14:53.593Z",
+      "expiresAt": 1778418893593
+    }
+  ],
+  "states": {
+    "u_2c28f6114038e4258004": {
+      "state": {
+        "user": {
+          "exp": 1234,
+          "level": 2,
+          "achievements": 3,
+          "endings": 1,
+          "friends": 4,
+          "dailySignedDate": "",
+          "dailyGameDoneDate": "",
+          "achTriggerCount": 0
+        },
+        "npcs": [],
+        "logs": []
+      },
+      "updatedAt": "2026-04-07T10:08:19.928Z"
+    },
+    "u_1775054290906": {
+      "state": {
+        "globalWeek": 1,
+        "term": 1,
+        "weekInTerm": 1,
+        "maxGlobalWeek": 40,
+        "ap": 8,
+        "apMax": 8,
+        "energy": 70,
+        "mood": 70,
+        "money": 1200,
+        "study": 20,
+        "social": 20,
+        "vitality": 20,
+        "wisdom": 20,
+        "sick": false,
+        "warningCount": 0,
+        "lowMoodStreak": 0,
+        "pendingEvent": null,
+        "examsDone": {
+          "1_mid": false,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "examScores": {
+          "1_mid": null,
+          "1_final": null,
+          "2_mid": null,
+          "2_final": null
+        },
+        "preNoticeShown": {
+          "1_mid": false,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "exam1WeekNoticeShown": {
+          "1_mid": false,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "examThisWeekNoticeShown": {
+          "1_mid": false,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "termGPA": {
+          "1": 0,
+          "2": 0
+        },
+        "noAp2Reminder": true,
+        "monthIndex": 1,
+        "weekInMonth": 1,
+        "monthGameCount": 0,
+        "monthTakeoutCount": 0,
+        "monthCanteenCount": 0,
+        "monthFrugalCount": 0,
+        "remedialWeeks": 0,
+        "eventCooldown": {},
+        "lastRandomEventId": null,
+        "eventTriggeredThisWeek": false,
+        "runEndingFinalized": false,
+        "gameEnded": false,
+        "npcs": [
+          {
+            "id": "roommateA",
+            "name": "室友A（学霸）",
+            "favor": 20
+          },
+          {
+            "id": "roommateB",
+            "name": "室友B（游戏宅）",
+            "favor": 20
+          },
+          {
+            "id": "senior",
+            "name": "学姐（社团骨干）",
+            "favor": 15
+          },
+          {
+            "id": "counselor",
+            "name": "辅导员",
+            "favor": 15
+          },
+          {
+            "id": "junior",
+            "name": "神秘同学",
+            "favor": 10
+          }
+        ],
+        "logs": [
+          {
+            "t": "欢迎回来，已启用云存档。",
+            "c": "muted"
+          }
+        ],
+        "user": {
+          "exp": 1737,
+          "level": 5,
+          "achievements": 12,
+          "endings": 2,
+          "friends": 0,
+          "dailySignedDate": "2026-04-10",
+          "dailyGameDoneDate": "2026-04-09",
+          "achTriggerCount": 191,
+          "achievementLevels": {
+            "week_planner": 5,
+            "budget_keeper": 2,
+            "month_manager": 2,
+            "savings_manager": 5,
+            "social_connector": 4,
+            "game_enthusiast": 5,
+            "friendship_builder": 5,
+            "event_responder": 2,
+            "campus_worker": 1,
+            "study_runner": 1,
+            "exam_participant": 1,
+            "fitness_keeper": 1
+          },
+          "achievementTriggerTotals": {
+            "week_planner": 21,
+            "budget_keeper": 3,
+            "month_manager": 3,
+            "savings_manager": 41,
+            "social_connector": 10,
+            "game_enthusiast": 41,
+            "friendship_builder": 61,
+            "event_responder": 4,
+            "campus_worker": 2,
+            "study_runner": 2,
+            "exam_participant": 1,
+            "fitness_keeper": 2
+          },
+          "endingTriggerCount": 15,
+          "endingRecords": {
+            "steady_progress": {
+              "id": "steady_progress",
+              "name": "平稳推进",
+              "count": 14,
+              "firstAt": "2026-04-09T04:28:20.828Z",
+              "lastAt": "2026-04-10T02:34:12.715Z",
+              "lastReason": "平稳推进完成阶段",
+              "lastSource": "manual"
+            },
+            "wealth_planner": {
+              "id": "wealth_planner",
+              "name": "财务规划师",
+              "count": 1,
+              "firstAt": "2026-04-09T12:29:36.679Z",
+              "lastAt": "2026-04-09T12:29:36.679Z",
+              "lastReason": "资金积累充足",
+              "lastSource": "manual"
+            }
+          },
+          "promptPrefs": {
+            "skipAp2": true,
+            "skipResetConfirm": true,
+            "skipEndGameConfirm": true,
+            "skipEndGameDoneNotice": true
+          }
+        }
+      },
+      "updatedAt": "2026-04-10T03:49:29.521Z"
+    },
+    "u_f62295ea2ea79e05210f": {
+      "state": {
+        "globalWeek": 40,
+        "term": 1,
+        "weekInTerm": 1,
+        "maxGlobalWeek": 40,
+        "ap": 0,
+        "apMax": 8,
+        "energy": 70,
+        "mood": 73,
+        "money": 1141,
+        "study": 20,
+        "social": 22,
+        "vitality": 20,
+        "wisdom": 20,
+        "sick": false,
+        "warningCount": 0,
+        "lowMoodStreak": 0,
+        "pendingEvent": null,
+        "examsDone": {
+          "1_mid": false,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "examScores": {
+          "1_mid": null,
+          "1_final": null,
+          "2_mid": null,
+          "2_final": null
+        },
+        "preNoticeShown": {
+          "1_mid": false,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "exam1WeekNoticeShown": {
+          "1_mid": false,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "examThisWeekNoticeShown": {
+          "1_mid": false,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "termGPA": {
+          "1": 0,
+          "2": 0
+        },
+        "noAp2Reminder": false,
+        "monthIndex": 1,
+        "weekInMonth": 1,
+        "monthGameCount": 0,
+        "monthTakeoutCount": 1,
+        "monthCanteenCount": 0,
+        "monthFrugalCount": 0,
+        "remedialWeeks": 0,
+        "eventCooldown": {},
+        "lastRandomEventId": null,
+        "eventTriggeredThisWeek": false,
+        "runEndingFinalized": true,
+        "gameEnded": true,
+        "npcs": [
+          {
+            "id": "roommateA",
+            "name": "室友A（学霸）",
+            "favor": 20
+          },
+          {
+            "id": "roommateB",
+            "name": "室友B（游戏宅）",
+            "favor": 20
+          },
+          {
+            "id": "senior",
+            "name": "学姐（社团骨干）",
+            "favor": 15
+          },
+          {
+            "id": "counselor",
+            "name": "辅导员",
+            "favor": 21
+          },
+          {
+            "id": "junior",
+            "name": "神秘同学",
+            "favor": 10
+          }
+        ],
+        "logs": [
+          {
+            "t": "【重开】已开始新的一局。",
+            "c": "muted"
+          },
+          {
+            "t": "⭐ 经验 +26（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，心态+3，金钱-59，花费CNY 59，辅导员好感 +6",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +120（成就【社交达人】升级至青铜（Lv.1）：社交互动）",
+            "c": "good"
+          },
+          {
+            "t": "🎉 用户等级提升到 Lv.1",
+            "c": "good"
+          },
+          {
+            "t": "成就【社交达人】达到青铜（Lv.1）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +90（结局重现：平稳推进）",
+            "c": "good"
+          },
+          {
+            "t": "结局重现：平稳推进（第2次）",
+            "c": "muted"
+          },
+          {
+            "t": "【结束游戏】当前这一局已立即结束，且已作废。",
+            "c": "warnc"
+          },
+          {
+            "t": "欢迎回来，已启用云存档。",
+            "c": "muted"
+          }
+        ],
+        "user": {
+          "exp": 126,
+          "level": 1,
+          "achievements": 4,
+          "endings": 1,
+          "friends": 0,
+          "dailySignedDate": "2026-04-10",
+          "dailyGameDoneDate": "2026-04-10",
+          "achTriggerCount": 4,
+          "achievementLevels": {
+            "game_enthusiast": 1,
+            "campus_worker": 1,
+            "week_planner": 1,
+            "social_connector": 1
+          },
+          "achievementTriggerTotals": {
+            "game_enthusiast": 1,
+            "campus_worker": 1,
+            "week_planner": 1,
+            "social_connector": 1
+          },
+          "endingTriggerCount": 2,
+          "endingRecords": {
+            "steady_progress": {
+              "id": "steady_progress",
+              "name": "平稳推进",
+              "count": 2,
+              "firstAt": "2026-04-10T09:35:19.705Z",
+              "lastAt": "2026-04-10T09:35:29.319Z",
+              "lastReason": "平稳推进完成阶段",
+              "lastSource": "manual"
+            }
+          },
+          "promptPrefs": {
+            "skipAp2": false,
+            "skipResetConfirm": true,
+            "skipEndGameConfirm": true,
+            "skipEndGameDoneNotice": true
+          }
+        }
+      },
+      "updatedAt": "2026-04-10T13:14:03.083Z"
+    },
+    "u_e1c8b009309dd56b6dfa": {
+      "state": {
+        "globalWeek": 11,
+        "term": 1,
+        "weekInTerm": 11,
+        "maxGlobalWeek": 40,
+        "ap": 2,
+        "apMax": 8,
+        "energy": 10,
+        "mood": 100,
+        "money": 1269,
+        "study": 44,
+        "social": 85,
+        "vitality": 60,
+        "wisdom": 20,
+        "sick": true,
+        "warningCount": 0,
+        "lowMoodStreak": 0,
+        "pendingEvent": null,
+        "examsDone": {
+          "1_mid": true,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "examScores": {
+          "1_mid": {
+            "academicScore": 48,
+            "peScore": 55,
+            "total": 50
+          },
+          "1_final": null,
+          "2_mid": null,
+          "2_final": null
+        },
+        "preNoticeShown": {
+          "1_mid": true,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "exam1WeekNoticeShown": {
+          "1_mid": true,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "examThisWeekNoticeShown": {
+          "1_mid": true,
+          "1_final": false,
+          "2_mid": false,
+          "2_final": false
+        },
+        "termGPA": {
+          "1": 0,
+          "2": 0
+        },
+        "noAp2Reminder": true,
+        "monthIndex": 3,
+        "weekInMonth": 3,
+        "monthGameCount": 6,
+        "monthTakeoutCount": 0,
+        "monthCanteenCount": 0,
+        "monthFrugalCount": 0,
+        "remedialWeeks": 1,
+        "eventCooldown": {
+          "group_presentation": 1,
+          "dorm_powerout": 2,
+          "scholarship_notice": 4
+        },
+        "lastRandomEventId": "scholarship_notice",
+        "eventTriggeredThisWeek": false,
+        "runEndingFinalized": false,
+        "gameEnded": false,
+        "npcs": [
+          {
+            "id": "roommateA",
+            "name": "室友A（学霸）",
+            "favor": 64
+          },
+          {
+            "id": "roommateB",
+            "name": "室友B（游戏宅）",
+            "favor": 100
+          },
+          {
+            "id": "senior",
+            "name": "学姐（社团骨干）",
+            "favor": 49
+          },
+          {
+            "id": "counselor",
+            "name": "辅导员",
+            "favor": 35
+          },
+          {
+            "id": "junior",
+            "name": "神秘同学",
+            "favor": 34
+          }
+        ],
+        "logs": [
+          {
+            "t": "【重开】已开始新的一局。",
+            "c": "muted"
+          },
+          {
+            "t": "⭐ 经验 +32（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，心态+3，金钱-64，花费CNY 64，室友A（学霸）好感 +4",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +120（成就【社交达人】升级至青铜（Lv.1）：社交互动）",
+            "c": "good"
+          },
+          {
+            "t": "🎉 用户等级提升到 Lv.1",
+            "c": "good"
+          },
+          {
+            "t": "成就【社交达人】达到青铜（Lv.1）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +31（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，心态+4，金钱-50，花费CNY 50，室友B（游戏宅）好感 +7",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +28（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，心态+2，金钱-58，花费CNY 58，室友B（游戏宅）好感 +7",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +180（成就【社交达人】升级至白银（Lv.2）：社交互动）",
+            "c": "good"
+          },
+          {
+            "t": "成就【社交达人】达到白银（Lv.2）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +34（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，心态+4，金钱-65，花费CNY 65，辅导员好感 +8",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +23（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，心态+2，金钱-67，花费CNY 67，学姐（社团骨干）好感 +8",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +34（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，心态+3，金钱-62，花费CNY 62，室友A（学霸）好感 +4",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +260（成就【社交达人】升级至黄金（Lv.3）：社交互动）",
+            "c": "good"
+          },
+          {
+            "t": "成就【社交达人】达到黄金（Lv.3）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +34（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，心态+3，金钱-77，花费CNY 77，辅导员好感 +4",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +34（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，心态+3，金钱-53，花费CNY 53，室友A（学霸）好感 +7",
+            "c": "delta"
+          },
+          {
+            "t": "---- 进入第1学期 第2周 ----",
+            "c": "muted"
+          },
+          {
+            "t": "⭐ 经验 +120（成就【周计划执行】升级至青铜（Lv.1）：完成每周结算）",
+            "c": "good"
+          },
+          {
+            "t": "成就【周计划执行】达到青铜（Lv.1）",
+            "c": "good"
+          },
+          {
+            "t": "💾 [自动存档] 本周结束已保存。",
+            "c": "muted"
+          },
+          {
+            "t": "⭐ 经验 +34（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，心态+2，金钱-70，花费CNY 70，学姐（社团骨干）好感 +8",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +34（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-79，花费CNY 79，学姐（社团骨干）好感 +6",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +360（成就【社交达人】升级至钻石（Lv.4）：社交互动）",
+            "c": "good"
+          },
+          {
+            "t": "🎉 用户等级提升到 Lv.2",
+            "c": "good"
+          },
+          {
+            "t": "成就【社交达人】达到钻石（Lv.4）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +31（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-51，花费CNY 51，室友B（游戏宅）好感 +5",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +25（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-61，花费CNY 61，神秘同学好感 +4",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +25（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-56，花费CNY 56，神秘同学好感 +5",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +26（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-67，花费CNY 67，室友B（游戏宅）好感 +8",
+            "c": "delta"
+          },
+          {
+            "t": "已关闭AP=2提醒。",
+            "c": "muted"
+          },
+          {
+            "t": "---- 进入第1学期 第3周 ----",
+            "c": "muted"
+          },
+          {
+            "t": "💾 [自动存档] 本周结束已保存。",
+            "c": "muted"
+          },
+          {
+            "t": "你选择了【宿舍休息】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：精力+10",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【宿舍休息】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：无变化",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【宿舍休息】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：无变化",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【宿舍休息】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：无变化",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【宿舍休息】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：无变化",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【宿舍休息】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：无变化",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【宿舍休息】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：无变化",
+            "c": "delta"
+          },
+          {
+            "t": "【突发】报名参加",
+            "c": "good"
+          },
+          {
+            "t": "【结果】体能和状态都提上来了。",
+            "c": "good"
+          },
+          {
+            "t": "数值变化：体质+5，精力-4",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +120（成就【临场应对】升级至青铜（Lv.1）：处理突发事件）",
+            "c": "good"
+          },
+          {
+            "t": "成就【临场应对】达到青铜（Lv.1）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +25（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-54，花费CNY 54，室友B（游戏宅）好感 +7",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +480（成就【社交达人】升级至铂金（Lv.5）：社交互动）",
+            "c": "good"
+          },
+          {
+            "t": "成就【社交达人】达到铂金（Lv.5）",
+            "c": "good"
+          },
+          {
+            "t": "---- 进入第1学期 第4周 ----",
+            "c": "muted"
+          },
+          {
+            "t": "⭐ 经验 +180（成就【周计划执行】升级至白银（Lv.2）：完成每周结算）",
+            "c": "good"
+          },
+          {
+            "t": "成就【周计划执行】达到白银（Lv.2）",
+            "c": "good"
+          },
+          {
+            "t": "💾 [自动存档] 本周结束已保存。",
+            "c": "muted"
+          },
+          {
+            "t": "⭐ 经验 +30（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-56，花费CNY 56，室友B（游戏宅）好感 +8",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +120（成就【知己同行】升级至青铜（Lv.1）：NPC好感达到60+）",
+            "c": "good"
+          },
+          {
+            "t": "成就【知己同行】达到青铜（Lv.1）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +30（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-64，花费CNY 64，室友A（学霸）好感 +7",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +32（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-77，花费CNY 77，室友A（学霸）好感 +7",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +180（成就【知己同行】升级至白银（Lv.2）：NPC好感达到60+）",
+            "c": "good"
+          },
+          {
+            "t": "成就【知己同行】达到白银（Lv.2）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +21（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-76，花费CNY 76，室友B（游戏宅）好感 +5",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +20（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-78，花费CNY 78，室友A（学霸）好感 +6",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +24（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-63，花费CNY 63，室友A（学霸）好感 +4",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +260（成就【知己同行】升级至黄金（Lv.3）：NPC好感达到60+）",
+            "c": "good"
+          },
+          {
+            "t": "🎉 用户等级提升到 Lv.3",
+            "c": "good"
+          },
+          {
+            "t": "成就【知己同行】达到黄金（Lv.3）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +26（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-59，花费CNY 59，室友B（游戏宅）好感 +5",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +29（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-51，花费CNY 51，室友B（游戏宅）好感 +5",
+            "c": "delta"
+          },
+          {
+            "t": "第1月结算：支持+¥1412，伙食-¥820，水电-¥115，出勤-¥80，月卡-¥0，净+¥397",
+            "c": "finance"
+          },
+          {
+            "t": "⭐ 经验 +120（成就【财务管家】升级至青铜（Lv.1）：月结算净结余为正）",
+            "c": "good"
+          },
+          {
+            "t": "成就【财务管家】达到青铜（Lv.1）",
+            "c": "good"
+          },
+          {
+            "t": "---- 进入第1学期 第5周 ----",
+            "c": "muted"
+          },
+          {
+            "t": "⭐ 经验 +120（成就【月度经营】升级至青铜（Lv.1）：完成月度结算）",
+            "c": "good"
+          },
+          {
+            "t": "成就【月度经营】达到青铜（Lv.1）",
+            "c": "good"
+          },
+          {
+            "t": "💾 [自动存档] 本周结束已保存。",
+            "c": "muted"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +40（每日完成一局游戏）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-2，精力-4",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +120（成就【放松有度】升级至青铜（Lv.1）：休闲娱乐）",
+            "c": "good"
+          },
+          {
+            "t": "成就【放松有度】达到青铜（Lv.1）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +360（成就【知己同行】升级至钻石（Lv.4）：NPC好感达到60+）",
+            "c": "good"
+          },
+          {
+            "t": "成就【知己同行】达到钻石（Lv.4）",
+            "c": "good"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-2，精力-4",
+            "c": "delta"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-2，精力-4",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +180（成就【放松有度】升级至白银（Lv.2）：休闲娱乐）",
+            "c": "good"
+          },
+          {
+            "t": "成就【放松有度】达到白银（Lv.2）",
+            "c": "good"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-2，精力-5",
+            "c": "delta"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-2，精力-3",
+            "c": "delta"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-2，精力-3",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +260（成就【放松有度】升级至黄金（Lv.3）：休闲娱乐）",
+            "c": "good"
+          },
+          {
+            "t": "成就【放松有度】达到黄金（Lv.3）",
+            "c": "good"
+          },
+          {
+            "t": "⭐ 经验 +480（成就【知己同行】升级至铂金（Lv.5）：NPC好感达到60+）",
+            "c": "good"
+          },
+          {
+            "t": "成就【知己同行】达到铂金（Lv.5）",
+            "c": "good"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-2，精力-4",
+            "c": "delta"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-2，精力-4",
+            "c": "delta"
+          },
+          {
+            "t": "---- 进入第1学期 第6周 ----",
+            "c": "muted"
+          },
+          {
+            "t": "💾 [自动存档] 本周结束已保存。",
+            "c": "muted"
+          },
+          {
+            "t": "⭐ 经验 +25（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-69，花费CNY 69，学姐（社团骨干）好感 +6",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +34（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-57，花费CNY 57，室友B（游戏宅）好感 +6",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +34（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-64，花费CNY 64，室友A（学霸）好感 +5",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +31（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-63，花费CNY 63，学姐（社团骨干）好感 +6",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +20（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-57，花费CNY 57，辅导员好感 +4",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +35（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-59，花费CNY 59，辅导员好感 +4",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +26（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-75，花费CNY 75，神秘同学好感 +8",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +31（与好友聊天）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【约饭送礼】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：社交+2，金钱-80，花费CNY 80，神秘同学好感 +7",
+            "c": "delta"
+          },
+          {
+            "t": "【突发】只做自己那部分",
+            "c": "muted"
+          },
+          {
+            "t": "【结果】进度稳定。",
+            "c": "muted"
+          },
+          {
+            "t": "数值变化：学业+2，精力-2",
+            "c": "delta"
+          },
+          {
+            "t": "---- 进入第1学期 第7周 ----",
+            "c": "muted"
+          },
+          {
+            "t": "⭐ 经验 +260（成就【周计划执行】升级至黄金（Lv.3）：完成每周结算）",
+            "c": "good"
+          },
+          {
+            "t": "🎉 用户等级提升到 Lv.4",
+            "c": "good"
+          },
+          {
+            "t": "成就【周计划执行】达到黄金（Lv.3）",
+            "c": "good"
+          },
+          {
+            "t": "💾 [自动存档] 本周结束已保存。",
+            "c": "muted"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-2，精力-3",
+            "c": "delta"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-2，精力-4",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +360（成就【放松有度】升级至钻石（Lv.4）：休闲娱乐）",
+            "c": "good"
+          },
+          {
+            "t": "成就【放松有度】达到钻石（Lv.4）",
+            "c": "good"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-2，精力-5",
+            "c": "delta"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：精力-5",
+            "c": "delta"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：精力-3",
+            "c": "delta"
+          },
+          {
+            "t": "【突发】和室友聊天",
+            "c": "good"
+          },
+          {
+            "t": "【结果】心情和关系都有提升。",
+            "c": "good"
+          },
+          {
+            "t": "数值变化：社交+3",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +180（成就【临场应对】升级至白银（Lv.2）：处理突发事件）",
+            "c": "good"
+          },
+          {
+            "t": "成就【临场应对】达到白银（Lv.2）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【操场健身】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：体质+6，精力-6",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【宿舍休息】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：精力+17",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【操场健身】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：体质+5，精力-7",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +180（成就【体能强化】升级至白银（Lv.2）：体能训练）",
+            "c": "good"
+          },
+          {
+            "t": "成就【体能强化】达到白银（Lv.2）",
+            "c": "good"
+          },
+          {
+            "t": "---- 进入第1学期 第8周 ----",
+            "c": "muted"
+          },
+          {
+            "t": "💾 [自动存档] 本周结束已保存。",
+            "c": "muted"
+          },
+          {
+            "t": "你选择了【教室】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业+6，精力-9，心态-2",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +120（成就【勤学笃行】升级至青铜（Lv.1）：学习行动）",
+            "c": "good"
+          },
+          {
+            "t": "成就【勤学笃行】达到青铜（Lv.1）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【教室】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业+7，精力-8，心态-2",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【教室】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业+6，精力-7，心态-2",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +180（成就【勤学笃行】升级至白银（Lv.2）：学习行动）",
+            "c": "good"
+          },
+          {
+            "t": "成就【勤学笃行】达到白银（Lv.2）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【教室】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业+7，精力-8，心态-2",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【教室】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业+5，精力-8，心态-2",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【教室】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业+7，精力-9，心态-2",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +260（成就【勤学笃行】升级至黄金（Lv.3）：学习行动）",
+            "c": "good"
+          },
+          {
+            "t": "成就【勤学笃行】达到黄金（Lv.3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【教室】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业+5，精力-9，心态-2",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【教室】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业+7，精力-7，心态-2",
+            "c": "delta"
+          },
+          {
+            "t": "第2月结算：支持+¥1418，伙食-¥728，水电-¥126，出勤-¥80，月卡-¥30，净+¥454",
+            "c": "finance"
+          },
+          {
+            "t": "---- 进入第1学期 第9周 ----",
+            "c": "muted"
+          },
+          {
+            "t": "💾 [自动存档] 本周结束已保存。",
+            "c": "muted"
+          },
+          {
+            "t": "【提醒】第1学期期中仅剩1周。",
+            "c": "warnc"
+          },
+          {
+            "t": "你选择了【操场健身】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：体质+4，精力-7，心态+3",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【操场健身】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：体质+5，精力-6，心态+4",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【操场健身】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：体质+4，精力-6，心态+3",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +260（成就【体能强化】升级至黄金（Lv.3）：体能训练）",
+            "c": "good"
+          },
+          {
+            "t": "成就【体能强化】达到黄金（Lv.3）",
+            "c": "good"
+          },
+          {
+            "t": "【突发】周末再弄",
+            "c": "muted"
+          },
+          {
+            "t": "【结果】暂时先缓缓。",
+            "c": "muted"
+          },
+          {
+            "t": "数值变化：心态+1",
+            "c": "delta"
+          },
+          {
+            "t": "你选择了【操场健身】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：体质+5，精力-7，心态+1",
+            "c": "delta"
+          },
+          {
+            "t": "【DEBUFF】精力透支，生病。",
+            "c": "debuff-log"
+          },
+          {
+            "t": "【DEBUFF】收益减半。",
+            "c": "debuff-log"
+          },
+          {
+            "t": "你选择了【操场健身】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：体质+3，心态+2",
+            "c": "delta"
+          },
+          {
+            "t": "【DEBUFF】精力透支，生病。",
+            "c": "debuff-log"
+          },
+          {
+            "t": "【DEBUFF】收益减半。",
+            "c": "debuff-log"
+          },
+          {
+            "t": "你选择了【操场健身】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：体质+3，心态+3",
+            "c": "delta"
+          },
+          {
+            "t": "【DEBUFF】精力透支，生病。",
+            "c": "debuff-log"
+          },
+          {
+            "t": "---- 进入第1学期 第10周 ----",
+            "c": "muted"
+          },
+          {
+            "t": "💾 [自动存档] 本周结束已保存。",
+            "c": "muted"
+          },
+          {
+            "t": "【提醒】本周是期中考试周。",
+            "c": "warnc"
+          },
+          {
+            "t": "⭐ 经验 +120（成就【考试上阵】升级至青铜（Lv.1）：参加考试）",
+            "c": "good"
+          },
+          {
+            "t": "成就【考试上阵】达到青铜（Lv.1）",
+            "c": "good"
+          },
+          {
+            "t": "考试结果：学业项48/100（未达线），体育项55/100（未达线），综合50。",
+            "c": "bad"
+          },
+          {
+            "t": "启动补救计划2周。",
+            "c": "good"
+          },
+          {
+            "t": "补救计划剩余：1周",
+            "c": "muted"
+          },
+          {
+            "t": "---- 进入第1学期 第11周 ----",
+            "c": "muted"
+          },
+          {
+            "t": "⭐ 经验 +360（成就【周计划执行】升级至钻石（Lv.4）：完成每周结算）",
+            "c": "good"
+          },
+          {
+            "t": "成就【周计划执行】达到钻石（Lv.4）",
+            "c": "good"
+          },
+          {
+            "t": "💾 [自动存档] 本周结束已保存。",
+            "c": "muted"
+          },
+          {
+            "t": "【DEBUFF】收益减半。",
+            "c": "debuff-log"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-1，精力-1，心态+5",
+            "c": "delta"
+          },
+          {
+            "t": "【DEBUFF】收益减半。",
+            "c": "debuff-log"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-1，精力-2，心态+3",
+            "c": "delta"
+          },
+          {
+            "t": "⭐ 经验 +480（成就【放松有度】升级至铂金（Lv.5）：休闲娱乐）",
+            "c": "good"
+          },
+          {
+            "t": "🎉 用户等级提升到 Lv.5",
+            "c": "good"
+          },
+          {
+            "t": "成就【放松有度】达到铂金（Lv.5）",
+            "c": "good"
+          },
+          {
+            "t": "【DEBUFF】收益减半。",
+            "c": "debuff-log"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-1，精力-2，心态+2",
+            "c": "delta"
+          },
+          {
+            "t": "【DEBUFF】收益减半。",
+            "c": "debuff-log"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-1，精力-2，心态+1",
+            "c": "delta"
+          },
+          {
+            "t": "【DEBUFF】收益减半。",
+            "c": "debuff-log"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-1，精力-2",
+            "c": "delta"
+          },
+          {
+            "t": "【DEBUFF】收益减半。",
+            "c": "debuff-log"
+          },
+          {
+            "t": "和室友B开黑更熟了（室友B（游戏宅） +3）",
+            "c": "good"
+          },
+          {
+            "t": "你选择了【宿舍游戏】。",
+            "c": "delta"
+          },
+          {
+            "t": "数值变化：学业-1，精力-1",
+            "c": "delta"
+          }
+        ],
+        "user": {
+          "exp": 98,
+          "level": 5,
+          "achievements": 10,
+          "endings": 1,
+          "friends": 0,
+          "dailySignedDate": "2026-04-10",
+          "dailyGameDoneDate": "2026-04-10",
+          "achTriggerCount": 149,
+          "achievementLevels": {
+            "fitness_keeper": 3,
+            "social_connector": 5,
+            "week_planner": 4,
+            "event_responder": 2,
+            "friendship_builder": 5,
+            "budget_keeper": 1,
+            "month_manager": 1,
+            "game_enthusiast": 5,
+            "study_runner": 3,
+            "exam_participant": 1
+          },
+          "achievementTriggerTotals": {
+            "fitness_keeper": 9,
+            "social_connector": 31,
+            "week_planner": 10,
+            "event_responder": 4,
+            "friendship_builder": 63,
+            "budget_keeper": 2,
+            "month_manager": 2,
+            "game_enthusiast": 19,
+            "study_runner": 8,
+            "exam_participant": 1
+          },
+          "endingTriggerCount": 4,
+          "endingRecords": {
+            "steady_progress": {
+              "id": "steady_progress",
+              "name": "平稳推进",
+              "count": 4,
+              "firstAt": "2026-04-10T13:15:20.231Z",
+              "lastAt": "2026-04-10T13:16:04.570Z",
+              "lastReason": "平稳推进完成阶段",
+              "lastSource": "manual"
+            }
+          },
+          "promptPrefs": {
+            "skipAp2": true,
+            "skipResetConfirm": true,
+            "skipEndGameConfirm": true,
+            "skipEndGameDoneNotice": true
+          }
+        }
+      },
+      "updatedAt": "2026-04-10T13:31:22.265Z"
+    }
+  },
+  "friendships": [
+    {
+      "id": "f_aeed63994b627c12c41a",
+      "a": "u_0566a3fafd7dc1501253",
+      "b": "u_d2ac7cb9f14c3da67944",
+      "createdAt": "2026-04-09T10:08:45.210Z"
+    },
+    {
+      "id": "f_d29d65e630d52e6722ba",
+      "a": "u_1775054290906",
+      "b": "u_f62295ea2ea79e05210f",
+      "createdAt": "2026-04-10T02:37:08.842Z"
+    }
+  ],
+  "friendRequests": [
+    {
+      "id": "fr_febab92adf6f4acaefe9",
+      "fromUserId": "u_d2ac7cb9f14c3da67944",
+      "toUserId": "u_0566a3fafd7dc1501253",
+      "message": "?????",
+      "status": "ACCEPTED",
+      "createdAt": "2026-04-09T10:08:45.198Z",
+      "updatedAt": "2026-04-09T10:08:45.210Z",
+      "resolvedAt": "2026-04-09T10:08:45.210Z",
+      "resolvedBy": "u_0566a3fafd7dc1501253"
+    },
+    {
+      "id": "fr_d95584cc6de338ae56a3",
+      "fromUserId": "u_f62295ea2ea79e05210f",
+      "toUserId": "u_1775054290906",
+      "message": "",
+      "status": "ACCEPTED",
+      "createdAt": "2026-04-10T02:36:56.689Z",
+      "updatedAt": "2026-04-10T02:37:08.842Z",
+      "resolvedAt": "2026-04-10T02:37:08.842Z",
+      "resolvedBy": "u_1775054290906"
+    }
+  ],
+  "chatMessages": [
+    {
+      "id": "cm_936bbfe8117ca539f34d",
+      "fromUserId": "u_f62295ea2ea79e05210f",
+      "toUserId": "u_1775054290906",
+      "text": "we",
+      "createdAt": "2026-04-10T03:36:35.223Z",
+      "readBy": [
+        "u_f62295ea2ea79e05210f",
+        "u_1775054290906"
+      ]
+    },
+    {
+      "id": "cm_a4320186e83f59294117",
+      "fromUserId": "u_f62295ea2ea79e05210f",
+      "toUserId": "u_1775054290906",
+      "text": "hihi",
+      "createdAt": "2026-04-10T03:49:10.084Z",
+      "readBy": [
+        "u_f62295ea2ea79e05210f",
+        "u_1775054290906"
+      ]
+    },
+    {
+      "id": "cm_92c3fa02715d527a7926",
+      "fromUserId": "u_1775054290906",
+      "toUserId": "u_f62295ea2ea79e05210f",
+      "text": "hihihi",
+      "createdAt": "2026-04-10T03:49:44.854Z",
+      "readBy": [
+        "u_1775054290906",
+        "u_f62295ea2ea79e05210f"
+      ]
+    },
+    {
+      "id": "cm_183b5c5c984a61ad6d9a",
+      "fromUserId": "u_1775054290906",
+      "toUserId": "u_f62295ea2ea79e05210f",
+      "text": "hihihi",
+      "createdAt": "2026-04-10T03:50:02.595Z",
+      "readBy": [
+        "u_1775054290906",
+        "u_f62295ea2ea79e05210f"
+      ]
+    },
+    {
+      "id": "cm_bbc76a97341d31b19af9",
+      "fromUserId": "u_f62295ea2ea79e05210f",
+      "toUserId": "u_1775054290906",
+      "text": "ffff",
+      "createdAt": "2026-04-10T03:59:43.877Z",
+      "readBy": [
+        "u_f62295ea2ea79e05210f",
+        "u_1775054290906"
+      ]
+    }
+  ]
+}
