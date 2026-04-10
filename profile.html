@@ -1560,7 +1560,8 @@
             renderEndings({});
             renderDailyRewards(emptyData);
             renderFriends();
-            renderRank(fallbackName, {user:{level:0,exp:0}});
+            const box = $("rankList");
+            if (box) box.innerHTML = '<div class="empty">暂无排行榜数据</div>';
           }
           return;
         }
