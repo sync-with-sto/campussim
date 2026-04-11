@@ -1526,27 +1526,6 @@
           });
         }
         initTabs();
-
-        let cachedData = null;
-        let cachedName = "";
-        try{
-          const snap = JSON.parse(localStorage.getItem("campus_profile_snapshot_v1") || "null");
-          if(snap && snap.state && typeof snap.state === "object"){
-            cachedData = snap.state;
-            cachedName = String(snap.username || "").trim();
-          }
-        }catch(_){ }
-
-        const fallbackName = (localStorage.getItem("campus_username") || localStorage.getItem("username") || cachedName || "\u7528\u6237").trim() || "\u7528\u6237";
-        if(cachedData){
-          renderUserInfo(fallbackName, cachedData);
-          renderAchievements((cachedData.user || {}));
-          renderEndings((cachedData.user || {}));
-          renderDailyRewards(cachedData);
-          renderFriends();
-          loadRankings();
-        }
-
         const token = getToken();
         if(!token) return redirectLogin();
 

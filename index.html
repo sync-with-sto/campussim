@@ -2204,26 +2204,6 @@
     }
   }
 
-  function warmRenderFromSnapshot(){
-    try{
-      const raw = localStorage.getItem(PROFILE_SNAPSHOT_KEY);
-      if(raw){
-        const snap = JSON.parse(raw);
-        if(snap && snap.state && typeof snap.state === "object" && !Array.isArray(snap.state)){
-          applyRemoteState(snap.state);
-        }else{
-          ensureStateShape();
-        }
-      }else{
-        ensureStateShape();
-      }
-    }catch(_){
-      ensureStateShape();
-    }
-    clearLogsOnRefreshIfNoProgress();
-    render();
-  }
-
   async function bootstrap(){
     const ok = await loadCloudState();
     if(!ok) return;
@@ -2242,7 +2222,6 @@
     render();
   }
 
-  warmRenderFromSnapshot();
   bootstrap();
 
   window.CAMPUS_ACH_META = ACH_META;

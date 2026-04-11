@@ -141,7 +141,7 @@ function load() {
   db.users = Array.isArray(db.users) ? db.users : [];
   db.sessions = Array.isArray(db.sessions) ? db.sessions : [];
   db.states = db.states && typeof db.states === "object" ? db.states : {};
-
+  db.saves = db.saves && typeof db.saves === "object" ? db.saves : {};
   const t = Date.now();
   db.sessions = db.sessions.filter((s) => Number((s && s.expiresAt) || 0) > t);
 
@@ -155,7 +155,17 @@ function save(db) {
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
   fs.renameSync(tmp, DB);
 }
+const SAVE_SLOTS = new Set(["slot1", "slot2", "slot3", "auto"]);
 
+function ensureUserSaves(db, userId) {
+  if (!db.saves[userId] || typeof db.saves[userId] !== "object") {
+    db.saves[userId] = { slot1: null, slot2: null, slot3: null, auto: null };
+  }
+  for (const slot of SAVE_SLOTS) {
+    if (!(slot in db.saves[userId])) db.saves[userId][slot] = null;
+  }
+  return db.saves[userId];
+}
 function hashScrypt(pass, saltHex) {
   return crypto.scryptSync(pass, Buffer.from(saltHex, "hex"), 64).toString("hex");
 }
@@ -1007,5 +1017,67 @@ app.get("/api/chat/unread-count", auth, (req, res) => {
     res.status(500).json({ ok: false, error: "SERVER_ERROR" });
   }
 });
+app.get("/api/saves", auth, (req, res) => {
+  try {
+    const db = load();
+    const saves = ensureUserSaves(db, req.user.id);
+    res.json({ ok: true, saves });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
 
+app.get("/api/saves/:slot", auth, (req, res) => {
+  try {
+    const slot = String(req.params.slot || "").trim();
+    if (!SAVE_SLOTS.has(slot)) return res.status(400).json({ ok: false, error: "INVALID_SLOT" });
+
+    const db = load();
+    const saves = ensureUserSaves(db, req.user.id);
+    res.json({ ok: true, slot, data: saves[slot] || null });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+
+app.put("/api/saves/:slot", auth, (req, res) => {
+  try {
+    const slot = String(req.params.slot || "").trim();
+    if (!SAVE_SLOTS.has(slot)) return res.status(400).json({ ok: false, error: "INVALID_SLOT" });
+
+    const data = req.body?.data;
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      return res.status(400).json({ ok: false, error: "INVALID_SAVE_DATA" });
+    }
+
+    const db = load();
+    const saves = ensureUserSaves(db, req.user.id);
+    saves[slot] = data;
+    save(db);
+
+    res.json({ ok: true, slot });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+
+app.delete("/api/saves/:slot", auth, (req, res) => {
+  try {
+    const slot = String(req.params.slot || "").trim();
+    if (!SAVE_SLOTS.has(slot)) return res.status(400).json({ ok: false, error: "INVALID_SLOT" });
+
+    const db = load();
+    const saves = ensureUserSaves(db, req.user.id);
+    saves[slot] = null;
+    save(db);
+
+    res.json({ ok: true, slot });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
 app.listen(PORT, "127.0.0.1", () => console.log("campussim backend on " + PORT));
