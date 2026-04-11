@@ -84,6 +84,8 @@
       border:1px solid #e6e9ef;box-shadow:0 1px 0 rgba(0,0,0,.02);
       white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;
     }
+    .bubble a{color:#2563eb;text-decoration:none}
+    .bubble a:hover{text-decoration:underline}
     .mine .bubble{background:var(--mine);border-color:#c9ddff}
     .other .bubble{background:var(--other);border-color:#e6e9ef}
     .time{margin-top:5px;font-size:12px;color:#98a2ad}
@@ -209,11 +211,24 @@
       const t = token();
       if(!t) throw new Error("UNAUTHORIZED");
       const headers = Object.assign({}, opts.headers||{}, { Authorization:"Bearer "+t, "Cache-Control":"no-cache", Pragma:"no-cache" });
-      if(opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+      if (opts.body && !(opts.body instanceof FormData) && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+      }
       const res = await fetch(API_BASE + path, Object.assign({cache:"no-store"}, opts, {headers}));
       let data={}; try{ data=await res.json(); }catch(_){}
       if(!res.ok) throw new Error(data.error || ("HTTP_"+res.status));
       return data;
+    }
+
+    function renderMsgContent(text){
+      const s = String(text || "");
+      if (s.startsWith("[file]")) {
+        const raw = s.slice(6);
+        const [name="", url="", size=""] = raw.split("|");
+        const kb = size ? Math.max(1, Math.round(Number(size)/1024)) : 0;
+        return `<a href="${esc(url)}" target="_blank" download>${esc(name || "附件")}</a>${kb ? ` (${kb}KB)` : ""}`;
+      }
+      return esc(s);
     }
 
     function renderConversations(){
@@ -235,7 +250,9 @@
         const name = String(u.username||"用户");
         const uid = String(u.uid||u.id||"");
         const active = uid === state.currentUid ? " active" : "";
-        const last = c.lastMessage ? `${c.lastFromMe?"你：":""}${c.lastMessage}` : "还没有聊天记录";
+        const isFile = String(c.lastMessage || "").startsWith("[file]");
+        const lastText = isFile ? "[文件]" : String(c.lastMessage || "");
+        const last = c.lastMessage ? `${c.lastFromMe?"你：":""}${lastText}` : "还没有聊天记录";
         const badge = Number(c.unreadCount||0) > 0 ? `<span class="dot">${Math.min(99,Number(c.unreadCount||0))}</span>` : "";
         return `<div class="conv${active}" data-uid="${esc(uid)}">
           <div class="ava">${esc((name[0]||"?").toUpperCase())}</div>
@@ -274,7 +291,7 @@
         const cls = mine ? "mine" : "other";
         return `<div class="row ${cls}">
           <div>
-            <div class="bubble">${esc(m.text||"")}</div>
+            <div class="bubble">${renderMsgContent(m.text||"")}</div>
             <div class="time">${esc(fmt(m.createdAt))}</div>
           </div>
         </div>`;
@@ -370,13 +387,38 @@
       });
 
       $("fileBtn").addEventListener("click", ()=> $("fileInput").click());
-      $("fileInput").addEventListener("change", (e)=>{
+      $("fileInput").addEventListener("change", async (e)=>{
         const f = e.target.files && e.target.files[0];
-        if(!f) return;
-        const input = $("msgInput");
-        input.value = (input.value ? input.value + "\n" : "") + `[文件] ${f.name}`;
-        e.target.value = "";
+        if (!f || !state.currentUid) return;
+
+        try {
+          const fd = new FormData();
+          fd.append("file", f);
+
+          const t = token();
+          const res = await fetch("/api/chat/upload", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + t },
+            body: fd
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || "UPLOAD_FAIL");
+
+          const text = `[file]${data.file.name}|${data.file.url}|${data.file.size}`;
+          await api("/chat/messages", {
+            method: "POST",
+            body: JSON.stringify({ toUserId: state.currentUid, text })
+          });
+
+          await loadCurrentMessages();
+          await loadConversations(state.currentUid);
+        } catch (err) {
+          alert("上传失败：" + (err.message || "未知错误"));
+        } finally {
+          e.target.value = "";
+        }
       });
+
       $("emojiBtn").addEventListener("click", ()=>{
         const input = $("msgInput");
         input.value += "😊";

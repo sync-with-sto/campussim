@@ -2,6 +2,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const multer = require("multer");
 
 const app = express();
 app.set("etag", false);
@@ -18,6 +19,25 @@ const DIR = path.join(__dirname, "data");
 const DB = path.join(DIR, "db.json");
 const USER_RE = /^[a-zA-Z0-9_]{2,20}$/;
 const MAX_FRIENDS = 5;
+
+// ===== 文件上传配置（新增）=====
+const UPLOAD_ROOT = path.join(__dirname, "uploads");
+const CHAT_UPLOAD_DIR = path.join(UPLOAD_ROOT, "chat");
+if (!fs.existsSync(CHAT_UPLOAD_DIR)) fs.mkdirSync(CHAT_UPLOAD_DIR, { recursive: true });
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, CHAT_UPLOAD_DIR),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || "");
+      const base = path.basename(file.originalname || "file", ext).replace(/[^\w\u4e00-\u9fa5.-]/g, "_");
+      cb(null, `${Date.now()}_${crypto.randomBytes(6).toString("hex")}_${base}${ext}`);
+    }
+  }),
+  limits: { fileSize: 20 * 1024 * 1024 } // 20MB
+});
+
+app.use("/uploads", express.static(UPLOAD_ROOT));
 
 function now() {
   return new Date().toISOString();
@@ -862,6 +882,27 @@ app.get("/api/chat/messages", auth, (req, res) => {
   } catch (e) {
     console.error(e);
     res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+
+// ===== 聊天文件上传接口（新增）=====
+app.post("/api/chat/upload", auth, upload.single("file"), (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ ok: false, error: "NO_FILE" });
+
+    const fileUrl = `/uploads/chat/${req.file.filename}`;
+    res.json({
+      ok: true,
+      file: {
+        name: req.file.originalname,
+        size: req.file.size,
+        mime: req.file.mimetype,
+        url: fileUrl
+      }
+    });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "UPLOAD_FAILED" });
   }
 });
 
