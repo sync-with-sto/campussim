@@ -119,7 +119,10 @@
         height .80s cubic-bezier(.22,.9,.24,1),
         font-size .80s cubic-bezier(.22,.9,.24,1);
     }
-
+    .morph-avatar.clickable{
+      pointer-events:auto;
+      cursor:pointer;
+    }    
     .user-pop{
       position: fixed;
       top: 60px;              /* 比导航 56px 略低 */
@@ -1957,6 +1960,7 @@
       isOpen = true;
       pop.classList.add('show');
       pop.setAttribute('aria-hidden','false');
+      avatar.classList.add('clickable'); // 新增
       avatar.style.width=`${ACTIVE_SIZE}px`;
       avatar.style.height=`${ACTIVE_SIZE}px`;
       avatar.style.fontSize=`${ACTIVE_FONT}px`;
@@ -1968,6 +1972,7 @@
       isOpen = false;
       pop.classList.remove('show');
       pop.setAttribute('aria-hidden','true');
+      avatar.classList.remove('clickable'); // 新增
       avatar.style.width=`${BASE_SIZE}px`;
       avatar.style.height=`${BASE_SIZE}px`;
       avatar.style.fontSize=`${BASE_FONT}px`;
@@ -2018,6 +2023,13 @@
         if (!isOpen) showAll();
       });
     }
+    avatar.addEventListener('click', (e) => {
+      if (!isOpen) return;
+      e.preventDefault();
+      e.stopPropagation();
+      saveProfileSnapshot();
+      location.href = `/profile.html?from=index&v=${Date.now()}`;
+    });
     window.addEventListener('resize',()=>{
       setAnchorAtNavCenter();
       placeAvatarAtAnchor();

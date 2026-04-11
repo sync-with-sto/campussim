@@ -682,6 +682,7 @@
     <div class="actions">
       <button id="backGameBtn" class="btn">&#x8FD4;&#x56DE;&#x6E38;&#x620F;</button>
       <button id="messageBtn" class="btn">&#x6D88;&#x606F;</button>
+      <button id="chatBtn" class="btn">好友对话</button>
       <button id="logoutBtn" class="btn primary">&#x9000;&#x51FA;&#x767B;&#x5F55;</button>
     </div>
   </div>
@@ -1507,12 +1508,14 @@
       async function init(){
         const backBtn = $("backGameBtn");
         const messageBtn = $("messageBtn");
+        const chatBtn = $("chatBtn");
         const logoutBtn = $("logoutBtn");
         const copyUsernameBtn = $("copyUsernameBtn");
         const copyUidBtn = $("copyUidBtn");
         const copyUidIconBtn = $("copyUidIconBtn");
         if(backBtn){ backBtn.textContent = "\u8fd4\u56de\u6e38\u620f"; backBtn.addEventListener("click", ()=>location.href="/index.html"); }
         if(messageBtn){ messageBtn.textContent = "\u6d88\u606f"; messageBtn.addEventListener("click", ()=>location.href="/message.html"); }
+        if(chatBtn){ chatBtn.textContent = "好友对话"; chatBtn.addEventListener("click", ()=>location.href="/chat.html"); }
         if(logoutBtn){ logoutBtn.textContent = "\u9000\u51fa\u767b\u5f55"; logoutBtn.addEventListener("click", ()=>logoutNow()); }
         if(copyUsernameBtn){ copyUsernameBtn.addEventListener("click", ()=>copyTextWithBtn(copyUsernameBtn, copyUsernameBtn.dataset.copyValue || "", "\u5df2\u590d\u5236\u7528\u6237\u540d")); }
         if(copyUidBtn){ copyUidBtn.addEventListener("click", ()=>copyTextWithBtn(copyUidBtn, copyUidBtn.dataset.copyValue || "", "\u5df2\u590d\u5236UID")); }
