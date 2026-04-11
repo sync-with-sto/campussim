@@ -29,20 +29,29 @@ const upload = multer({
   storage: multer.diskStorage({
     destination: (_req, _file, cb) => cb(null, CHAT_UPLOAD_DIR),
     filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname || "");
-      const base = path.basename(file.originalname || "file", ext).replace(/[^\w\u4e00-\u9fa5.-]/g, "_");
+      const originalName = fixFilename(file.originalname);
+      const ext = path.extname(originalName || "");
+      const base = path.basename(originalName || "file", ext).replace(/[^\w\u4e00-\u9fa5.-]/g, "_");
       cb(null, `${Date.now()}_${crypto.randomBytes(6).toString("hex")}_${base}${ext}`);
     }
   }),
   limits: { fileSize: 20 * 1024 * 1024 } // 20MB
 });
 
-app.use("/uploads", express.static(UPLOAD_ROOT));
 
 function now() {
   return new Date().toISOString();
 }
-
+function fixFilename(name) {
+  const raw = String(name || "file");
+  try {
+    const fixed = Buffer.from(raw, "latin1").toString("utf8");
+    if (fixed.includes("�")) return raw;
+    return fixed;
+  } catch (_) {
+    return raw;
+  }
+}
 function ensure() {
   if (!fs.existsSync(DIR)) fs.mkdirSync(DIR, { recursive: true });
   if (!fs.existsSync(DB)) {
@@ -890,11 +899,13 @@ app.post("/api/chat/upload", auth, upload.single("file"), (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ ok: false, error: "NO_FILE" });
 
+    const originalName = fixFilename(req.file.originalname);
     const fileUrl = `/api/chat/file/${encodeURIComponent(req.file.filename)}`;
+
     res.json({
       ok: true,
       file: {
-        name: req.file.originalname,
+        name: originalName,
         size: req.file.size,
         mime: req.file.mimetype,
         url: fileUrl
@@ -920,7 +931,10 @@ app.get("/api/chat/file/:name", auth, (req, res) => {
     const idx2 = name.indexOf("_", idx1 + 1);
     const downloadName = idx2 > -1 ? name.slice(idx2 + 1) : name;
 
-    res.setHeader("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(downloadName)}`);
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="file"; filename*=UTF-8''${encodeURIComponent(downloadName)}`
+    );
     res.setHeader("Content-Type", "application/octet-stream");
     res.sendFile(filePath);
   } catch (e) {
