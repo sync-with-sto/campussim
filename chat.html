@@ -95,6 +95,7 @@
       background:#fff;
       padding:10px 14px 12px;
       display:block;
+      position:relative;
     }
     .toolbar{
       display:flex;
@@ -127,6 +128,70 @@
       display:flex;
       justify-content:flex-end;
       margin-top:8px;
+    }
+
+    .emoji-panel{
+      position:absolute;
+      left:14px;
+      bottom:150px;
+      width:360px;
+      max-width:calc(100% - 28px);
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      box-shadow:0 10px 30px rgba(0,0,0,.14);
+      z-index:30;
+      overflow:hidden;
+    }
+    .emoji-tabs{
+      display:flex;
+      gap:6px;
+      padding:10px;
+      border-bottom:1px solid #eef1f4;
+      background:#fafbfc;
+      flex-wrap:wrap;
+    }
+    .emoji-tab{
+      border:1px solid #e5e7eb;
+      background:#fff;
+      color:#374151;
+      border-radius:999px;
+      height:30px;
+      padding:0 10px;
+      cursor:pointer;
+      font-size:13px;
+    }
+    .emoji-tab.active{
+      background:#eaf1ff;
+      border-color:#bfd3ff;
+      color:#1d4ed8;
+    }
+    .emoji-grid{
+      display:grid;
+      grid-template-columns:repeat(8,1fr);
+      gap:8px;
+      padding:10px;
+      max-height:240px;
+      overflow:auto;
+    }
+    .emoji-item{
+      border:none;
+      background:#f7f8fa;
+      border-radius:8px;
+      height:36px;
+      font-size:21px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .emoji-item:hover{ background:#eef2ff; }
+    .emoji-empty{
+      grid-column:1 / -1;
+      color:#9aa3ad;
+      font-size:13px;
+      text-align:center;
+      padding:20px 0;
     }
 
     .empty{height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px}
@@ -175,6 +240,18 @@
               <button id="emojiBtn" class="icon-btn" title="发送表情" aria-label="发送表情">😊</button>
               <input id="fileInput" type="file" style="display:none" />
             </div>
+
+            <div id="emojiPanel" class="emoji-panel" style="display:none;">
+              <div class="emoji-tabs">
+                <button type="button" class="emoji-tab active" data-tab="recent">最近</button>
+                <button type="button" class="emoji-tab" data-tab="smile">笑脸</button>
+                <button type="button" class="emoji-tab" data-tab="hand">手势</button>
+                <button type="button" class="emoji-tab" data-tab="love">爱心</button>
+                <button type="button" class="emoji-tab" data-tab="game">游戏</button>
+              </div>
+              <div id="emojiGrid" class="emoji-grid"></div>
+            </div>
+
             <textarea id="msgInput" placeholder="请输入消息内容（Enter发送，Shift+Enter换行）"></textarea>
             <div class="send-row">
               <button id="sendBtn" class="btn primary">发送</button>
@@ -189,6 +266,17 @@
   (() => {
     const TOKEN_KEY = "campus_token";
     const API_BASE = "/api";
+    const EMOJI_KEY = "campus_recent_emojis_v1";
+    const EMOJI_MAX_RECENT = 24;
+
+    const EMOJI_MAP = {
+      recent: [],
+      smile: ["😀","😁","😂","🤣","😃","😄","😅","😊","🙂","😉","😍","😘","😜","🤪","🤔","😴","😎","😭","😡","🥳","😇","😱","🙄","🤯","😬","🤗","🫠","🫡","🤭","🫢"],
+      hand:  ["👍","👎","👏","🙏","👌","🤝","👊","✌️","🤞","🤟","🤙","👋","🙌","🫶","☝️","👇","👉","👈","💪","🧠"],
+      love:  ["❤️","🩷","🧡","💛","💚","🩵","💙","💜","🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝","🌹","💌"],
+      game:  ["🎮","🕹️","🏆","🥇","🎯","⚽","🏀","🏐","🎾","🏓","🥊","♟️","🎲","🧩","🚀","🔥","⭐","🌟","💥","🧨","🎉","🎊","🍀","📦"]
+    };
+
     const state = { meId:"", conversations:[], currentUid:"", messages:[], timer:null, busyConv:false, busyMsg:false };
 
     const $ = (id)=>document.getElementById(id);
@@ -205,6 +293,31 @@
       const t=(localStorage.getItem(TOKEN_KEY)||sessionStorage.getItem(TOKEN_KEY)||"").trim();
       if(t){ try{localStorage.setItem(TOKEN_KEY,t);}catch(_){} try{sessionStorage.setItem(TOKEN_KEY,t);}catch(_){} }
       return t;
+    }
+
+    function getRecentEmojis(){
+      try{
+        const arr = JSON.parse(localStorage.getItem(EMOJI_KEY) || "[]");
+        return Array.isArray(arr) ? arr.filter(Boolean) : [];
+      }catch(_){ return []; }
+    }
+    function setRecentEmojis(arr){
+      try{ localStorage.setItem(EMOJI_KEY, JSON.stringify(arr.slice(0, EMOJI_MAX_RECENT))); }catch(_){}
+    }
+    function pushRecentEmoji(e){
+      const cur = getRecentEmojis().filter(x=>x!==e);
+      cur.unshift(e);
+      setRecentEmojis(cur);
+      EMOJI_MAP.recent = cur;
+    }
+    function insertAtCursor(textarea, val){
+      const start = textarea.selectionStart ?? textarea.value.length;
+      const end = textarea.selectionEnd ?? textarea.value.length;
+      const old = textarea.value || "";
+      textarea.value = old.slice(0, start) + val + old.slice(end);
+      const pos = start + val.length;
+      textarea.setSelectionRange(pos, pos);
+      textarea.focus();
     }
 
     async function api(path, opts={}){
@@ -419,10 +532,74 @@
         }
       });
 
-      $("emojiBtn").addEventListener("click", ()=>{
-        const input = $("msgInput");
-        input.value += "😊";
-        input.focus();
+      const emojiPanel = $("emojiPanel");
+      const emojiGrid = $("emojiGrid");
+      const emojiBtn = $("emojiBtn");
+      const msgInput = $("msgInput");
+      let emojiTab = "smile";
+      EMOJI_MAP.recent = getRecentEmojis();
+
+      function renderEmojiTabs(){
+        emojiPanel.querySelectorAll(".emoji-tab").forEach(btn=>{
+          btn.classList.toggle("active", btn.dataset.tab === emojiTab);
+        });
+      }
+      function renderEmojiGrid(){
+        const list = EMOJI_MAP[emojiTab] || [];
+        if(!list.length){
+          emojiGrid.innerHTML = '<div class="emoji-empty">暂无最近使用，先点几个表情吧～</div>';
+          return;
+        }
+        emojiGrid.innerHTML = list.map(e=>`<button type="button" class="emoji-item" data-e="${e}">${e}</button>`).join("");
+      }
+      function openEmojiPanel(){
+        renderEmojiTabs();
+        renderEmojiGrid();
+        emojiPanel.style.display = "block";
+      }
+      function closeEmojiPanel(){
+        emojiPanel.style.display = "none";
+      }
+      function toggleEmojiPanel(){
+        if(emojiPanel.style.display === "none" || !emojiPanel.style.display) openEmojiPanel();
+        else closeEmojiPanel();
+      }
+
+      emojiBtn.addEventListener("click", (e)=>{
+        e.preventDefault();
+        e.stopPropagation();
+        toggleEmojiPanel();
+      });
+
+      emojiPanel.addEventListener("click", (e)=>{
+        e.stopPropagation();
+
+        const tabBtn = e.target.closest(".emoji-tab");
+        if(tabBtn){
+          emojiTab = tabBtn.dataset.tab || "smile";
+          renderEmojiTabs();
+          renderEmojiGrid();
+          return;
+        }
+
+        const item = e.target.closest(".emoji-item");
+        if(item){
+          const emo = item.getAttribute("data-e") || item.textContent || "";
+          if(!emo) return;
+          insertAtCursor(msgInput, emo);
+          pushRecentEmoji(emo);
+          if(emojiTab === "recent") renderEmojiGrid();
+        }
+      });
+
+      document.addEventListener("click", (e)=>{
+        if(!emojiPanel.contains(e.target) && e.target !== emojiBtn){
+          closeEmojiPanel();
+        }
+      });
+
+      msgInput.addEventListener("keydown", (e)=>{
+        if(e.key === "Escape") closeEmojiPanel();
       });
 
       if(!token()){ location.replace("/login.html"); return; }
