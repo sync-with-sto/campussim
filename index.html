@@ -446,7 +446,26 @@
     .app > section.card:first-child .notice{margin-top:6px;padding:7px 9px;font-size:12px;}
     .app > section.card:first-child .npc{margin:4px 0;}
     .app > section.card:first-child .pill{font-size:12px;padding:2px 8px;}
-
+    .summary-top-you{
+      font-size:72px;
+      line-height:1;
+      font-weight:900;
+      color:#1d4ed8;
+      text-align:center;
+      letter-spacing:8px;
+      margin:2px 0 12px;
+    }
+    .summary-content{
+      white-space:pre-wrap;
+      line-height:1.8;
+      color:#1f2937;
+      font-size:14px;
+    }
+    .summary-close-row{
+      margin-top:12px;
+      display:flex;
+      justify-content:flex-end;
+    }
     @media (max-width:920px){
       .app{grid-template-columns:1fr}
       #actionCard{height:auto;min-height:0;display:block;}
@@ -606,6 +625,7 @@
         <button id="openSavePanelBtn" title="&#x6253;&#x5F00;&#x5B58;&#x6863;&#x9762;&#x677F;">&#x5B58;&#x6863;</button>
       </div>
       <div class="action-right">
+        <button id="viewSummaryBtn">查看总结</button>
         <button id="endGameBtn" class="warn">&#x7ED3;&#x675F;&#x6E38;&#x620F;</button>
         <button id="resetBtnInline" class="warn">&#x267B;&#xFE0F; &#x91CD;&#x5F00;</button>
       </div>
@@ -692,6 +712,7 @@
   const npcsInit=[{id:"roommateA",name:"室友A（学霸）",favor:20},{id:"roommateB",name:"室友B（游戏宅）",favor:20},{id:"senior",name:"学姐（社团骨干）",favor:15},{id:"counselor",name:"辅导员",favor:15},{id:"junior",name:"神秘同学",favor:10}];
   function createInitialState(){
     return {globalWeek:1,term:1,weekInTerm:1,maxGlobalWeek:40,ap:8,apMax:8,energy:70,mood:70,money:1200,study:20,social:20,vitality:20,wisdom:20,sick:false,warningCount:0,lowMoodStreak:0,pendingEvent:null,examsDone:{"1_mid":false,"1_final":false,"2_mid":false,"2_final":false},examScores:{"1_mid":null,"1_final":null,"2_mid":null,"2_final":null},preNoticeShown:{"1_mid":false,"1_final":false,"2_mid":false,"2_final":false},exam1WeekNoticeShown:{"1_mid":false,"1_final":false,"2_mid":false,"2_final":false},examThisWeekNoticeShown:{"1_mid":false,"1_final":false,"2_mid":false,"2_final":false},termGPA:{1:0,2:0},noAp2Reminder:false,monthIndex:1,weekInMonth:1,monthGameCount:0,monthTakeoutCount:0,monthCanteenCount:0,monthFrugalCount:0,remedialWeeks:0,eventCooldown:{},lastRandomEventId:null,eventTriggeredThisWeek:false,runEndingFinalized:false,gameEnded:false,npcs:JSON.parse(JSON.stringify(npcsInit)),logs:[],
+      runStats:{ actionCount:{}, examDetails:[], sickCount:0 },
       user:{exp:0,level:0,achievements:0,endings:0,friends:0,dailySignedDate:"",dailyGameDoneDate:"",achTriggerCount:0,achievementLevels:{},achievementTriggerTotals:{},endingTriggerCount:0,endingRecords:{},promptPrefs:{skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false}}
     };
   }
@@ -1116,6 +1137,14 @@
     syncEndingSummary();
 
     if(!Array.isArray(state.logs)) state.logs=[];
+    if(!state.runStats || typeof state.runStats!=="object" || Array.isArray(state.runStats)){
+      state.runStats = { actionCount:{}, examDetails:[], sickCount:0 };
+    }
+    if(!state.runStats.actionCount || typeof state.runStats.actionCount!=="object" || Array.isArray(state.runStats.actionCount)){
+      state.runStats.actionCount = {};
+    }
+    if(!Array.isArray(state.runStats.examDetails)) state.runStats.examDetails = [];
+    if(!Number.isFinite(Number(state.runStats.sickCount))) state.runStats.sickCount = 0;
 
     // Always normalize NPC list to the canonical 5 entries, preserving existing favor values by id.
     const curNpcs = Array.isArray(state.npcs) ? state.npcs : [];
@@ -1315,7 +1344,63 @@
     setThemeLabel();
     syncModalOpenState();
   }
+  function recordActionStat(actionKey){
+    ensureStateShape();
+    state.runStats.actionCount[actionKey] = (state.runStats.actionCount[actionKey] || 0) + 1;
+  }
 
+  function buildRunSummaryText(triggerType){
+    ensureStateShape();
+    const rs = state.runStats || {actionCount:{}, examDetails:[], sickCount:0};
+    const map = {
+      classroom:"教室", library:"图书馆", club:"社团", gym:"操场健身",
+      parttime:"校外兼职", dorm_rest:"宿舍休息", dorm_game:"宿舍游戏", socialize:"约饭送礼"
+    };
+
+    const actionLines = Object.keys(map).map(k => `你在【${map[k]}】进行了 ${Number(rs.actionCount[k]||0)} 次。`).join("\n");
+
+    const examLines = rs.examDetails.length
+      ? rs.examDetails.map((e,i)=>`第${i+1}次考试（第${e.term}学期${e.type==="mid"?"期中":"期末"}）：学业${e.academicScore}，体育${e.peScore}，综合${e.total}。`).join("\n")
+      : "本局没有考试记录。";
+
+    const npcLines = (state.npcs||[]).map(n=>`${n.name}：好感 ${Number(n.favor||0)}`).join("\n");
+
+    return `${triggerType==="manual"?"你主动结束了本局。":"你完成了本局。"}
+
+    【行动总结】
+    ${actionLines}
+
+    【考试总结】
+    ${examLines}
+
+    【NPC好感】
+    ${npcLines || "暂无"}
+
+    【健康情况】
+    生病次数：${Number(rs.sickCount||0)} 次`;
+  }
+
+  function showRunSummaryModal(triggerType){
+    $("noticeTitle").textContent = "本局总结";
+    $("noticeContent").innerHTML = `
+      <div class="summary-top-you">你</div>
+      <div class="summary-content">${buildRunSummaryText(triggerType || (state.gameEnded ? "manual" : "natural"))}</div>
+    `;
+    $("noticeExtra").innerHTML = `<div class="summary-close-row"><button id="summaryCloseBtn" class="primary">关闭</button></div>`;
+    $("noticeModal").style.display = "flex";
+    syncModalOpenState();
+
+    const okBtn = $("noticeOkBtn");
+    okBtn.style.display = "none";
+
+    $("summaryCloseBtn").onclick = ()=>{
+      $("noticeModal").style.display = "none";
+      syncModalOpenState();
+      $("noticeExtra").innerHTML = "";
+      $("noticeContent").textContent = "";
+      okBtn.style.display = "";
+    };
+  }
   function trackActionAchievement(actionKey){
     if(actionKey==="classroom"||actionKey==="library") unlockAchievement("study_runner","\u5b66\u4e60\u884c\u52a8");
     if(actionKey==="socialize"||actionKey==="club") unlockAchievement("social_connector","\u793e\u4ea4\u4e92\u52a8");
@@ -1335,6 +1420,7 @@
     if(state.ap<=0||state.globalWeek>state.maxGlobalWeek||state.gameEnded)return;
     const a=actions[key];
     if(!a)return;
+    recordActionStat(key);
     const before=pickStats(state);
     const result=(state.sick&&key!=="dorm_rest")?doSickAction(a):a.do(state);
     if(state.remedialWeeks>0&&(key==="classroom"||key==="library")){
@@ -1360,6 +1446,7 @@
     if(state.examsDone[exam.key]) return false;
     state.examsDone[exam.key]=true;
     state.examScores[exam.key]={academicScore:0,peScore:0,total:0};
+    state.runStats.examDetails.push({ term:state.term, type:exam.type, key:exam.key, academicScore:0, peScore:0, total:0 });
     log(`你未参加本周${exam.type==="mid"?"期中":"期末"}考试，按缺考处理：0分。`,"bad");
     if(exam.type==="mid"){ state.remedialWeeks=2; log("缺考触发补救计划2周。","warnc"); }
     if(exam.type==="final"){ calcTermGPA(state.term); log(`第${state.term}学期 GPA：${state.termGPA[state.term]}`,"warnc"); }
@@ -1413,7 +1500,8 @@
     state.globalWeek++;
     if(state.globalWeek>=state.maxGlobalWeek){
       finalizeRunEnding("natural");
-      markDailyRunDone("\u6bcf\u65e5\u5b8c\u6210\u4e00\u5c40\uff08\u81ea\u7136\u901a\u5173\uff09");
+      markDailyRunDone("每日完成一局（自然通关）");
+      showRunSummaryModal("natural");
     }
     if(state.weekInTerm===20){if(state.term===1){state.term=2;state.weekInTerm=1;log("===== \u8fdb\u5165\u7b2c2\u5b66\u671f =====","muted");}else state.weekInTerm=20;} else state.weekInTerm++;
     log(`---- \u8fdb\u5165\u7b2c${state.term}\u5b66\u671f \u7b2c${state.weekInTerm}\u5468 ----`,"muted");
@@ -1436,17 +1524,8 @@
       markDailyRunDone("\u6bcf\u65e5\u5b8c\u6210\u4e00\u5c40\uff08\u624b\u52a8\u7ed3\u675f\uff09");
       clearAllSavesForVoidRun();
       log("\u3010\u7ed3\u675f\u6e38\u620f\u3011\u5f53\u524d\u8fd9\u4e00\u5c40\u5df2\u7acb\u5373\u7ed3\u675f\uff0c\u4e14\u5df2\u4f5c\u5e9f\u3002","warnc");
-      if(!getPromptPrefs().skipEndGameDoneNotice){
-        showNotice("\u672c\u5c40\u5df2\u7ed3\u675f","\u5f53\u524d\u8fd9\u4e00\u5c40\u5df2\u7acb\u5373\u7ed3\u675f\uff0c\u4e14\u5df2\u4f5c\u5e9f\u3002\u4f60\u73b0\u5728\u4e0d\u80fd\u7ee7\u7eed\u672c\u5c40\u884c\u52a8\uff1b\u53ef\u70b9\u51fb\u201c\u91cd\u5f00\u201d\u5f00\u59cb\u65b0\u7684\u4e00\u5c40\u3002",`<label style="font-size:13px;display:flex;align-items:center;gap:8px;"><input type="checkbox" id="noMoreEndGameDoneNotice"> \u4e0b\u6b21\u4e0d\u518d\u63d0\u9192</label>`,()=>{
-          const c=document.getElementById("noMoreEndGameDoneNotice");
-          if(c&&c.checked){
-            const p=getPromptPrefs();
-            p.skipEndGameDoneNotice=true;
-            syncCloudStateNow().catch(()=>{});
-          }
-        });
-      }
       render();
+      showRunSummaryModal("manual");
       syncCloudStateNow().catch(()=>{});
     };
 
@@ -1485,7 +1564,7 @@
     };
   }
 
-  function takeExam(){ const exam=getExamWindow(); if(!exam)return log("\u672c\u5468\u4e0d\u662f\u8003\u8bd5\u5468\u3002","warnc"),render(); if(state.examsDone[exam.key])return log("\u672c\u5468\u8003\u8bd5\u5df2\u5b8c\u6210\u3002","muted"),render(); const academicScore=clamp(Math.round(state.study*0.7+state.wisdom*0.2+state.mood*0.1),0,300); const peScore=clamp(Math.round(state.vitality*0.75+state.energy*0.15+state.mood*0.1),0,300); const total=Math.round(academicScore*0.7+peScore*0.3), line=CFG.EXAM_PASS[exam.type]; const passA=academicScore>=line.academic, passP=peScore>=line.pe; state.examsDone[exam.key]=true; state.examScores[exam.key]={academicScore,peScore,total}; unlockAchievement("exam_participant","\u53c2\u52a0\u8003\u8bd5"); log(`\u8003\u8bd5\u7ed3\u679c\uff1a\u5b66\u4e1a\u9879${academicScore}/${line.academic}\uff08${passA?"\u901a\u8fc7":"\u672a\u8fbe\u7ebf"}\uff09\uff0c\u4f53\u80b2\u9879${peScore}/${line.pe}\uff08${passP?"\u901a\u8fc7":"\u672a\u8fbe\u7ebf"}\uff09\uff0c\u7efc\u5408${total}\u3002`, passA&&passP?"good":"bad"); if(passA&&passP)unlockAchievement("exam_warrior","\u8003\u8bd5\u53cc\u9879\u901a\u8fc7"); if(total>=240)unlockAchievement("exam_top","\u8003\u8bd5\u7efc\u5408\u9ad8\u5206"); if((!passA||!passP)&&exam.type==="mid"){state.remedialWeeks=2;log("\u542f\u52a8\u8865\u6551\u8ba1\u52122\u5468\u3002","good");} if(exam.type==="final"){calcTermGPA(state.term);log(`\u7b2c${state.term}\u5b66\u671f GPA\uff1a${state.termGPA[state.term]}`,"good");} trackProgressAchievements(); render(); }
+  function takeExam(){ const exam=getExamWindow(); if(!exam)return log("\u672c\u5468\u4e0d\u662f\u8003\u8bd5\u5468\u3002","warnc"),render(); if(state.examsDone[exam.key])return log("\u672c\u5468\u8003\u8bd5\u5df2\u5b8c\u6210\u3002","muted"),render(); const academicScore=clamp(Math.round(state.study*0.7+state.wisdom*0.2+state.mood*0.1),0,300); const peScore=clamp(Math.round(state.vitality*0.75+state.energy*0.15+state.mood*0.1),0,300); const total=Math.round(academicScore*0.7+peScore*0.3), line=CFG.EXAM_PASS[exam.type]; const passA=academicScore>=line.academic, passP=peScore>=line.pe; state.examsDone[exam.key]=true; state.examScores[exam.key]={academicScore,peScore,total}; state.runStats.examDetails.push({ term:state.term, type:exam.type, key:exam.key, academicScore, peScore, total });unlockAchievement("exam_participant","\u53c2\u52a0\u8003\u8bd5"); log(`\u8003\u8bd5\u7ed3\u679c\uff1a\u5b66\u4e1a\u9879${academicScore}/${line.academic}\uff08${passA?"\u901a\u8fc7":"\u672a\u8fbe\u7ebf"}\uff09\uff0c\u4f53\u80b2\u9879${peScore}/${line.pe}\uff08${passP?"\u901a\u8fc7":"\u672a\u8fbe\u7ebf"}\uff09\uff0c\u7efc\u5408${total}\u3002`, passA&&passP?"good":"bad"); if(passA&&passP)unlockAchievement("exam_warrior","\u8003\u8bd5\u53cc\u9879\u901a\u8fc7"); if(total>=240)unlockAchievement("exam_top","\u8003\u8bd5\u7efc\u5408\u9ad8\u5206"); if((!passA||!passP)&&exam.type==="mid"){state.remedialWeeks=2;log("\u542f\u52a8\u8865\u6551\u8ba1\u52122\u5468\u3002","good");} if(exam.type==="final"){calcTermGPA(state.term);log(`\u7b2c${state.term}\u5b66\u671f GPA\uff1a${state.termGPA[state.term]}`,"good");} trackProgressAchievements(); render(); }
 
   function nowStr(){const d=new Date();const p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
   function makeSnapshot(){return{meta:{time:nowStr(),week:state.globalWeek,term:state.term,weekInTerm:state.weekInTerm,money:state.money,ver:"v43-file"},data:JSON.parse(JSON.stringify(state))};}
@@ -1621,7 +1700,18 @@
     if(takeoutCount===0&&frugalCount>=2) unlockAchievement("savings_manager","\u6708\u5185\u4fdd\u6301\u8282\u5236\u6d88\u8d39");
     state.monthGameCount=0;state.monthTakeoutCount=0;state.monthCanteenCount=0;state.monthFrugalCount=0;state.monthIndex++;state.weekInMonth=1;
   }
-  function postActionCheck(){if(state.energy<=0){state.sick=true;chg(state,{mood:-8});log("【DEBUFF】精力透支，生病。","debuff-log");} if(state.mood<25){state.lowMoodStreak++;maybe(0.25,()=>{chg(state,{study:-2});log("心态低迷，学习效率下降。","bad");});} else state.lowMoodStreak=0;}
+  function postActionCheck(){
+    if(state.energy<=0 && !state.sick){
+      state.sick=true;
+      state.runStats.sickCount = (state.runStats.sickCount || 0) + 1;
+      chg(state,{mood:-8});
+      log("【DEBUFF】精力透支，生病。","debuff-log");
+    }
+    if(state.mood<25){
+      state.lowMoodStreak++;
+      maybe(0.25,()=>{chg(state,{study:-2});log("心态低迷，学习效率下降。","bad");});
+    } else state.lowMoodStreak=0;
+  }
   function getExamWindow(){if(state.weekInTerm===10)return{type:"mid",key:`${state.term}_mid`};if(state.weekInTerm===20)return{type:"final",key:`${state.term}_final`};return null;}
   function getUpcomingExamIn4Weeks(){const ts=[{term:1,week:10,type:"mid",key:"1_mid"},{term:1,week:20,type:"final",key:"1_final"},{term:2,week:10,type:"mid",key:"2_mid"},{term:2,week:20,type:"final",key:"2_final"}];const cur=(state.term===1?state.weekInTerm:20+state.weekInTerm);for(const t of ts){const g=(t.term===1?t.week:20+t.week),d=g-cur;if(d>0&&d<=4)return {...t,inWeeks:d};}return null;}
   function getExamGapHint(){const u=getUpcomingExamIn4Weeks();if(!u)return"";const line=CFG.EXAM_PASS[u.type];return `📌 距第${u.term}学期${u.type==="mid"?"期中":"期末"}还有${u.inWeeks}周；学业差${Math.max(0,line.academic-state.study)}，体质差${Math.max(0,line.pe-state.vitality)}。`;}
@@ -1686,6 +1776,9 @@
   document.querySelectorAll("[data-act]").forEach(btn=>btn.addEventListener("click",()=>doAction(btn.dataset.act)));
   $("examBtn").addEventListener("click",takeExam);
   $("endWeekBtn").addEventListener("click",endWeek);
+  if($("viewSummaryBtn")){
+    $("viewSummaryBtn").addEventListener("click", ()=>showRunSummaryModal(state.gameEnded ? "manual" : "natural"));
+  }
   if($("endGameBtn"))$("endGameBtn").addEventListener("click",endGameNow);
   document.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>writeSlot(b.dataset.save)));
   document.querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>readSlot(b.dataset.load)));
