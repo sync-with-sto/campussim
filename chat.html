@@ -3,67 +3,133 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>&#x597D;&#x53CB;&#x5BF9;&#x8BDD;</title>
+  <title>好友对话</title>
   <style>
-    :root{--bg:#f4f6fb;--card:#fff;--line:#e5e7eb;--text:#0f172a;--muted:#64748b;--brand:#2563eb;--mine:#dbeafe;--other:#eef2ff}
+    :root{
+      --bg:#f2f3f5;
+      --panel:#ffffff;
+      --line:#e6e8ec;
+      --text:#1f2329;
+      --muted:#8b949e;
+      --brand:#2563eb;
+      --mine:#e9f2ff;
+      --other:#ffffff;
+    }
     *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
-    .page{max-width:1220px;margin:0 auto;padding:14px}
-    .head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-    .head h1{margin:0;font-size:20px}
-    .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+    }
+
+    .page{width:min(1400px,96vw);margin:14px auto}
+
+    .head{
+      height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+      background:var(--panel);border:1px solid var(--line);border-radius:12px 12px 0 0;padding:0 14px;
+    }
+    .head h1{margin:0;font-size:20px;font-weight:600}
+    .btn{border:1px solid #d0d7de;background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;color:#24292f}
     .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
-    .main{margin-top:12px;display:grid;grid-template-columns:320px 1fr;gap:12px;min-height:72vh}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-    .left-top{padding:12px;border-bottom:1px solid var(--line)}
-    .left-top h2{margin:0 0 8px;font-size:18px}
-    .search{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;outline:none}
-    .conv-list{max-height:calc(72vh - 90px);overflow:auto}
-    .conv{padding:10px 12px;border-bottom:1px solid #eef2f7;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
-    .conv:hover{background:#f8fafc}
-    .conv.active{background:#eff6ff}
-    .ava{width:34px;height:34px;border-radius:50%;background:#dbeafe;color:#1e3a8a;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+
+    .main{
+      display:grid;grid-template-columns:360px 1fr;min-height:calc(100vh - 100px);
+      border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;background:var(--panel);
+    }
+    .card{background:var(--panel);border:none;border-radius:0;overflow:hidden}
+    .card:first-child{border-right:1px solid var(--line)}
+
+    .left-top{padding:14px;border-bottom:1px solid var(--line);background:#fff}
+    .left-top h2{margin:0 0 10px;font-size:18px;font-weight:600;color:#30363d}
+    .search{
+      width:100%;height:40px;padding:0 12px;border:1px solid #d8dee4;border-radius:10px;outline:none;font-size:14px;background:#fafbfc;
+    }
+    .search:focus{border-color:#9ab8ff;background:#fff}
+
+    .conv-list{height:calc(100vh - 190px);overflow:auto;background:#fff}
+    .conv{
+      padding:12px 14px;border-bottom:1px solid #f1f2f4;cursor:pointer;display:flex;gap:10px;align-items:flex-start;
+    }
+    .conv:hover{background:#f7f8fa}
+    .conv.active{background:#eef3ff}
+    .ava{
+      width:42px;height:42px;border-radius:50%;background:#dbeafe;color:#1e3a8a;display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:18px;flex:none;
+    }
     .c-main{min-width:0;flex:1}
-    .c-name{font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .c-last{margin-top:4px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .dot{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px}
-    .chat{display:flex;flex-direction:column;height:72vh}
-    .chat-head{padding:12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .chat-name{font-weight:700}
-    .chat-uid{color:var(--muted);font-size:12px}
-    .msg-list{flex:1;overflow:auto;padding:12px;background:linear-gradient(180deg,#f8fbff,#f3f6ff)}
-    .row{display:flex;margin:8px 0}
+    .c-name{font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.2}
+    .c-last{margin-top:5px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .dot{
+      display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+      background:#ff5a87;color:#fff;font-size:11px;font-weight:600;
+    }
+
+    .chat{display:flex;flex-direction:column;height:calc(100vh - 100px);background:#f5f6f8}
+    .chat-head{
+      height:64px;padding:0 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:#fff;
+    }
+    .chat-name{font-weight:600;font-size:24px}
+    .chat-uid{display:none}
+
+    .msg-list{flex:1;overflow:auto;padding:20px 24px;background:#f5f6f8}
+    .row{display:flex;margin:10px 0}
     .row.mine{justify-content:flex-end}
-    .bubble{max-width:68%;padding:9px 11px;border-radius:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word;border:1px solid #dbe3f0}
-    .mine .bubble{background:var(--mine);border-color:#bfdbfe}
-    .other .bubble{background:var(--other)}
-    .time{margin-top:4px;font-size:11px;color:var(--muted)}
-    .input{padding:10px;border-top:1px solid var(--line);display:flex;gap:8px;background:#fff}
-    .input textarea{flex:1;min-height:42px;max-height:120px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:9px}
-    .empty{height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted)}
-    @media (max-width:900px){.main{grid-template-columns:1fr}.chat{height:58vh}.conv-list{max-height:35vh}}
+    .row.other{justify-content:flex-start}
+    .row > div{max-width:72%}
+
+    .bubble{
+      display:inline-block;max-width:100%;padding:10px 14px;border-radius:14px;line-height:1.6;font-size:16px;color:#1f2329;
+      border:1px solid #e6e9ef;box-shadow:0 1px 0 rgba(0,0,0,.02);
+      white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;
+    }
+    .mine .bubble{background:var(--mine);border-color:#c9ddff}
+    .other .bubble{background:var(--other);border-color:#e6e9ef}
+    .time{margin-top:5px;font-size:12px;color:#98a2ad}
+
+    .input{
+      border-top:1px solid var(--line);background:#fff;padding:12px 14px;display:flex;gap:10px;align-items:flex-end;
+    }
+    .input textarea{
+      flex:1;min-height:54px;max-height:180px;resize:vertical;border:1px solid #d8dee4;border-radius:12px;
+      padding:10px 12px;font-size:15px;line-height:1.5;outline:none;background:#fff;
+      white-space:pre-wrap;word-break:break-word;
+    }
+    .input textarea:focus{border-color:#9ab8ff}
+
+    .empty{height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px}
+
+    @media (max-width:1100px){
+      .main{grid-template-columns:1fr}
+      .card:first-child{border-right:none;border-bottom:1px solid var(--line)}
+      .conv-list{height:280px}
+      .chat{height:60vh}
+      .chat-name{font-size:20px}
+      .bubble{font-size:15px}
+    }
   </style>
 </head>
 <body>
   <div class="page">
     <div class="head">
-      <button id="backGame" class="btn">&#x8FD4;&#x56DE;&#x6E38;&#x620F;</button>
-      <h1>&#x597D;&#x53CB;&#x5BF9;&#x8BDD;</h1>
-      <button id="goProfile" class="btn">&#x4E2A;&#x4EBA;&#x4E2D;&#x5FC3;</button>
+      <button id="backGame" class="btn">返回游戏</button>
+      <h1>好友对话</h1>
+      <button id="goProfile" class="btn">个人中心</button>
     </div>
 
     <div class="main">
       <div class="card">
         <div class="left-top">
-          <h2>&#x597D;&#x53CB;&#x5217;&#x8868;</h2>
-          <input id="filterInput" class="search" placeholder="&#x641C;&#x7D22;&#x597D;&#x53CB;&#x7528;&#x6237;&#x540D;&#x6216;UID" />
+          <h2>最近消息</h2>
+          <input id="filterInput" class="search" placeholder="搜索好友用户名或UID" />
         </div>
         <div id="convList" class="conv-list"></div>
       </div>
 
       <div class="card chat">
-        <div id="chatEmpty" class="empty">&#x8BF7;&#x9009;&#x62E9;&#x5DE6;&#x4FA7;&#x597D;&#x53CB;&#x5F00;&#x59CB;&#x5BF9;&#x8BDD;</div>
-        <div id="chatPanel" style="display:none;height:100%;display:flex;flex-direction:column;">
+        <div id="chatEmpty" class="empty">请选择左侧好友开始对话</div>
+        <div id="chatPanel" style="display:none;height:100%;flex-direction:column;">
           <div class="chat-head">
             <div>
               <div id="chatName" class="chat-name">-</div>
@@ -72,8 +138,8 @@
           </div>
           <div id="msgList" class="msg-list"></div>
           <div class="input">
-            <textarea id="msgInput" placeholder="&#x8F93;&#x5165;&#x6D88;&#x606F;&#xFF0C;Enter&#x53D1;&#x9001;&#xFF0C;Shift+Enter&#x6362;&#x884C;"></textarea>
-            <button id="sendBtn" class="btn primary">&#x53D1;&#x9001;</button>
+            <textarea id="msgInput" placeholder="请输入消息内容（Enter发送，Shift+Enter换行）"></textarea>
+            <button id="sendBtn" class="btn primary">发送</button>
           </div>
         </div>
       </div>
@@ -81,13 +147,13 @@
   </div>
 
   <script>
-  (()=>{
+  (() => {
     const TOKEN_KEY = "campus_token";
     const API_BASE = "/api";
     const state = { meId:"", conversations:[], currentUid:"", messages:[], timer:null, busyConv:false, busyMsg:false };
 
     const $ = (id)=>document.getElementById(id);
-    function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\"/g,"&quot;").replace(/'/g,"&#39;");}
+    function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
     function fmt(ts){
       const s=String(ts||"").trim();
       if(!s) return "";
@@ -98,17 +164,17 @@
     }
     function token(){
       const t=(localStorage.getItem(TOKEN_KEY)||sessionStorage.getItem(TOKEN_KEY)||"").trim();
-      if(t){try{localStorage.setItem(TOKEN_KEY,t);}catch(_){ } try{sessionStorage.setItem(TOKEN_KEY,t);}catch(_){ }}
+      if(t){ try{localStorage.setItem(TOKEN_KEY,t);}catch(_){} try{sessionStorage.setItem(TOKEN_KEY,t);}catch(_){} }
       return t;
     }
+
     async function api(path, opts={}){
       const t = token();
       if(!t) throw new Error("UNAUTHORIZED");
       const headers = Object.assign({}, opts.headers||{}, { Authorization:"Bearer "+t, "Cache-Control":"no-cache", Pragma:"no-cache" });
       if(opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
       const res = await fetch(API_BASE + path, Object.assign({cache:"no-store"}, opts, {headers}));
-      let data={};
-      try{data=await res.json();}catch(_){ }
+      let data={}; try{ data=await res.json(); }catch(_){}
       if(!res.ok) throw new Error(data.error || ("HTTP_"+res.status));
       return data;
     }
@@ -121,19 +187,29 @@
         const uid = String((c.withUser&&c.withUser.uid)||"").toLowerCase();
         return !q || uname.includes(q) || uid.includes(q);
       });
+
       if(!rows.length){
-        list.innerHTML = '<div class="empty" style="height:220px;">\u6682\u65e0\u597d\u53cb\u6216\u65e0\u5339\u914d\u7ed3\u679c</div>';
+        list.innerHTML = '<div class="empty" style="height:220px;">暂无好友或无匹配结果</div>';
         return;
       }
+
       list.innerHTML = rows.map(c=>{
         const u = c.withUser || {};
-        const name = String(u.username||"\u7528\u6237");
+        const name = String(u.username||"用户");
         const uid = String(u.uid||u.id||"");
         const active = uid === state.currentUid ? " active" : "";
-        const last = c.lastMessage ? `${c.lastFromMe?"\u4f60\uff1a":""}${c.lastMessage}` : "\u8fd8\u6ca1\u6709\u804a\u5929\u8bb0\u5f55";
+        const last = c.lastMessage ? `${c.lastFromMe?"你：":""}${c.lastMessage}` : "还没有聊天记录";
         const badge = Number(c.unreadCount||0) > 0 ? `<span class="dot">${Math.min(99,Number(c.unreadCount||0))}</span>` : "";
-        return `<div class="conv${active}" data-uid="${esc(uid)}"><div class="ava">${esc((name[0]||"?").toUpperCase())}</div><div class="c-main"><div class="c-name"><span>${esc(name)}</span>${badge}</div><div class="c-last">${esc(last)}</div><div class="c-last">${esc(fmt(c.lastAt))}</div></div></div>`;
+        return `<div class="conv${active}" data-uid="${esc(uid)}">
+          <div class="ava">${esc((name[0]||"?").toUpperCase())}</div>
+          <div class="c-main">
+            <div class="c-name"><span>${esc(name)}</span>${badge}</div>
+            <div class="c-last">${esc(last)}</div>
+            <div class="c-last">${esc(fmt(c.lastAt))}</div>
+          </div>
+        </div>`;
       }).join("");
+
       list.querySelectorAll(".conv").forEach(el=>{
         el.addEventListener("click", ()=>openConversation(String(el.getAttribute("data-uid")||"")));
       });
@@ -149,16 +225,24 @@
       }
       empty.style.display = "none";
       panel.style.display = "flex";
+
       const msgList = $("msgList");
       if(!state.messages.length){
-        msgList.innerHTML = '<div class="empty" style="height:100%;">\u5f00\u59cb\u4f60\u4eec\u7684\u7b2c\u4e00\u6761\u804a\u5929\u5427</div>';
+        msgList.innerHTML = '<div class="empty" style="height:100%;">开始你们的第一条聊天吧</div>';
         return;
       }
+
       msgList.innerHTML = state.messages.map(m=>{
-        const mine = m.fromUserId === state.meId;
+        const mine = String(m.fromUserId) === String(state.meId);
         const cls = mine ? "mine" : "other";
-        return `<div class="row ${cls}"><div><div class="bubble">${esc(m.text||"")}</div><div class="time">${esc(fmt(m.createdAt))}</div></div></div>`;
+        return `<div class="row ${cls}">
+          <div>
+            <div class="bubble">${esc(m.text||"")}</div>
+            <div class="time">${esc(fmt(m.createdAt))}</div>
+          </div>
+        </div>`;
       }).join("");
+
       msgList.scrollTop = msgList.scrollHeight;
     }
 
@@ -179,15 +263,6 @@
       }
     }
 
-    async function openConversation(uid){
-      const id = String(uid||"").trim();
-      if(!id) return;
-      state.currentUid = id;
-      renderConversations();
-      await loadCurrentMessages();
-      await loadConversations(id);
-    }
-
     async function loadCurrentMessages(){
       if(!state.currentUid || state.busyMsg) return;
       state.busyMsg = true;
@@ -196,13 +271,11 @@
         const arr = Array.isArray(payload.messages) ? payload.messages : [];
         state.messages = arr;
         const u = payload.withUser || {};
-        const name = String(u.username||"\u7528\u6237");
-        const uid = String(u.uid||u.id||state.currentUid);
-        $("chatName").textContent = name;
-        $("chatUid").textContent = `UID: ${uid}`;
+        $("chatName").textContent = String(u.username||"用户");
+        $("chatUid").textContent = `UID: ${String(u.uid||u.id||state.currentUid)}`;
         renderMessages();
       }catch(err){
-        if(String(err&&err.message||"") === "NOT_FRIENDS"){
+        if(String(err&&err.message||"")==="NOT_FRIENDS"){
           state.currentUid = "";
           state.messages = [];
           renderMessages();
@@ -211,6 +284,15 @@
       }finally{
         state.busyMsg = false;
       }
+    }
+
+    async function openConversation(uid){
+      const id = String(uid||"").trim();
+      if(!id) return;
+      state.currentUid = id;
+      renderConversations();
+      await loadCurrentMessages();
+      await loadConversations(id);
     }
 
     async function sendCurrent(){
@@ -232,8 +314,9 @@
         await loadConversations(state.currentUid).catch(()=>{});
         if(state.currentUid) await loadCurrentMessages().catch(()=>{});
       }, 5000);
+
       document.addEventListener("visibilitychange", ()=>{
-        if(document.visibilityState === "visible"){
+        if(document.visibilityState==="visible"){
           loadConversations(state.currentUid).catch(()=>{});
           if(state.currentUid) loadCurrentMessages().catch(()=>{});
         }
@@ -244,17 +327,12 @@
       $("backGame").addEventListener("click", ()=>location.href="/index.html");
       $("goProfile").addEventListener("click", ()=>location.href="/profile.html?from_game=1");
       $("filterInput").addEventListener("input", renderConversations);
-      $("sendBtn").addEventListener("click", ()=>{ sendCurrent().catch(()=>{}); });
+      $("sendBtn").addEventListener("click", ()=>sendCurrent().catch(()=>{}));
       $("msgInput").addEventListener("keydown", (e)=>{
-        if(e.key === "Enter" && !e.shiftKey){
-          e.preventDefault();
-          sendCurrent().catch(()=>{});
-        }
+        if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendCurrent().catch(()=>{}); }
       });
 
-      const t = token();
-      if(!t){ location.replace("/login.html"); return; }
-
+      if(!token()){ location.replace("/login.html"); return; }
       try{
         const me = await api("/auth/me");
         state.meId = String((me.user && me.user.id) || "");
