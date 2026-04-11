@@ -332,14 +332,38 @@
       if(!res.ok) throw new Error(data.error || ("HTTP_"+res.status));
       return data;
     }
+    async function downloadWithAuth(url, filename){
+      const t = token();
+      if(!t) throw new Error("UNAUTHORIZED");
 
+      const res = await fetch(url, {
+        headers: {
+          Authorization: "Bearer " + t,
+          "Cache-Control": "no-cache",
+          Pragma: "no-cache"
+        },
+        cache: "no-store"
+      });
+
+      if(!res.ok) throw new Error("DOWNLOAD_FAIL_" + res.status);
+
+      const blob = await res.blob();
+      const obj = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = obj;
+      a.download = filename || "file";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(obj);
+    }
     function renderMsgContent(text){
       const s = String(text || "");
       if (s.startsWith("[file]")) {
         const raw = s.slice(6);
         const [name="", url="", size=""] = raw.split("|");
         const kb = size ? Math.max(1, Math.round(Number(size)/1024)) : 0;
-        return `<a href="${esc(url)}" target="_blank" download>${esc(name || "附件")}</a>${kb ? ` (${kb}KB)` : ""}`;
+        return `<a href="#" class="file-link" data-url="${esc(url)}" data-name="${esc(name || "附件")}">${esc(name || "附件")}</a>${kb ? ` (${kb}KB)` : ""}`;
       }
       return esc(s);
     }
@@ -409,7 +433,18 @@
           </div>
         </div>`;
       }).join("");
-
+      msgList.querySelectorAll(".file-link").forEach(a=>{
+        a.addEventListener("click", async (e)=>{
+          e.preventDefault();
+          const url = a.getAttribute("data-url") || "";
+          const name = a.getAttribute("data-name") || "附件";
+          try{
+            await downloadWithAuth(url, name);
+          }catch(err){
+            alert("下载失败：" + (err.message || "未知错误"));
+          }
+        });
+      });
       msgList.scrollTop = msgList.scrollHeight;
     }
 

@@ -890,7 +890,7 @@ app.post("/api/chat/upload", auth, upload.single("file"), (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ ok: false, error: "NO_FILE" });
 
-    const fileUrl = `/uploads/chat/${req.file.filename}`;
+    const fileUrl = `/api/chat/file/${encodeURIComponent(req.file.filename)}`;
     res.json({
       ok: true,
       file: {
@@ -906,6 +906,28 @@ app.post("/api/chat/upload", auth, upload.single("file"), (req, res) => {
   }
 });
 
+app.get("/api/chat/file/:name", auth, (req, res) => {
+  try {
+    const name = path.basename(String(req.params.name || "").trim());
+    if (!name) return res.status(400).json({ ok: false, error: "BAD_FILE" });
+
+    const filePath = path.join(CHAT_UPLOAD_DIR, name);
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ ok: false, error: "FILE_NOT_FOUND" });
+    }
+
+    const idx1 = name.indexOf("_");
+    const idx2 = name.indexOf("_", idx1 + 1);
+    const downloadName = idx2 > -1 ? name.slice(idx2 + 1) : name;
+
+    res.setHeader("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(downloadName)}`);
+    res.setHeader("Content-Type", "application/octet-stream");
+    res.sendFile(filePath);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "DOWNLOAD_FAILED" });
+  }
+});
 app.post("/api/chat/messages", auth, (req, res) => {
   try {
     const db = load();
