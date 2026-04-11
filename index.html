@@ -1285,7 +1285,7 @@
 
     $("debuffArea").innerHTML=state.sick?`<div class="debuff-banner">🤒 生病DEBUFF：除“宿舍休息”外，其它行动收益减半。</div>`:(state.mood<25?`<div class="debuff-banner" style="border-color:#f59e0b;background:#fffbeb;color:#92400e;">😵 高压DEBUFF：建议休息。</div>`:"");
 
-    const lock=!!state.pendingEvent||state.globalWeek>=state.maxGlobalWeek||!!state.gameEnded;
+    const lock=!!state.pendingEvent||state.globalWeek>state.maxGlobalWeek||!!state.gameEnded;
     const exam=getExamWindow(), examBtn=$("examBtn");
     if(exam){examBtn.disabled=lock||!!state.examsDone[exam.key];examBtn.textContent=state.examsDone[exam.key]?"\uD83D\uDCDD \u672C\u5468\u8003\u8BD5\u5DF2\u5B8C\u6210":`\uD83D\uDCDD \u53C2\u52A0${exam.type==="mid"?"\u671F\u4E2D":"\u671F\u672B"}\u8003\u8BD5`;}
     else{examBtn.disabled=true;examBtn.textContent="\uD83D\uDCDD \u53C2\u52A0\u672C\u5468\u8003\u8BD5\uFF08\u4EC5\u8003\u8BD5\u5468\u5F00\u653E\uFF09";}
@@ -1332,7 +1332,7 @@
 
   function doAction(key){
     if(state.pendingEvent){log("\u6709\u7a81\u53d1\u4e8b\u4ef6\u5f85\u5904\u7406\u3002","warnc");return render();}
-    if(state.ap<=0||state.globalWeek>=state.maxGlobalWeek||state.gameEnded)return;
+    if(state.ap<=0||state.globalWeek>state.maxGlobalWeek||state.gameEnded)return;
     const a=actions[key];
     if(!a)return;
     const before=pickStats(state);
@@ -1398,7 +1398,8 @@
 
   function endWeek(){
     if(state.gameEnded){log("\u5f53\u524d\u8fd9\u4e00\u5c40\u5df2\u7ed3\u675f\uff0c\u8bf7\u70b9\u51fb\u201c\u91cd\u5f00\u201d\u5f00\u59cb\u65b0\u7684\u4e00\u5c40\u3002","warnc");render();return;}
-    if(state.globalWeek>=state.maxGlobalWeek){log("\u5168\u5e74\u5df2\u7ed3\u675f\uff08\u7b2c40\u5468\uff09\uff0c\u4e0d\u80fd\u518d\u7ed3\u675f\u672c\u5468\u3002\u8bf7\u91cd\u5f00\u6216\u8bfb\u6863\u3002","warnc");render();return;}
+    if(state.globalWeek>state.maxGlobalWeek){log("\u5168\u5e74\u5df2\u7ed3\u675f\uff08\u5df2\u8d85\u8fc740\u5468\uff09\uff0c\u4e0d\u80fd\u518d\u7ed3\u675f\u672c\u5468\u3002\u8bf7\u91cd\u5f00\u6216\u8bfb\u6863\u3002","warnc");render();return;}
+
     if(state.pendingEvent){log("\u8bf7\u5148\u5904\u7406\u7a81\u53d1\u4e8b\u4ef6\u3002","warnc");return render();}
     const exam=getExamWindow();
     if(exam && !state.examsDone[exam.key]){ showExamConfirmModal(()=>{ takeExam(); },()=>{ markExamAbsent(); render(); }); return; }
