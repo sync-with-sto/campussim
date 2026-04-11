@@ -66,7 +66,7 @@
       background:#ff5a87;color:#fff;font-size:11px;font-weight:600;
     }
 
-    .chat{display:flex;flex-direction:column;height:calc(100vh - 100px);background:#f5f6f8}
+    .chat{display:flex;flex-direction:column;height:calc(100vh - 100px);background:#f5f6f8;border:none!important;border-radius:0!important;box-shadow:none!important}
     .chat-head{
       height:64px;padding:0 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:#fff;
     }
@@ -89,14 +89,43 @@
     .time{margin-top:5px;font-size:12px;color:#98a2ad}
 
     .input{
-      border-top:1px solid var(--line);background:#fff;padding:12px 14px;display:flex;gap:10px;align-items:flex-end;
+      border-top:1px solid var(--line);
+      background:#fff;
+      padding:10px 14px 12px;
+      display:block;
     }
+    .toolbar{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:8px;
+    }
+    .icon-btn{
+      width:32px;height:32px;border:none;background:transparent;border-radius:8px;cursor:pointer;
+      font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;
+    }
+    .icon-btn:hover{background:#f2f3f5}
     .input textarea{
-      flex:1;min-height:54px;max-height:180px;resize:vertical;border:1px solid #d8dee4;border-radius:12px;
-      padding:10px 12px;font-size:15px;line-height:1.5;outline:none;background:#fff;
-      white-space:pre-wrap;word-break:break-word;
+      width:100%;
+      min-height:90px;
+      max-height:220px;
+      resize:vertical;
+      border:none;
+      outline:none;
+      background:transparent;
+      font-size:15px;
+      line-height:1.6;
+      padding:0;
+      color:#1f2329;
+      white-space:pre-wrap;
+      word-break:break-word;
+      overflow-wrap:anywhere;
     }
-    .input textarea:focus{border-color:#9ab8ff}
+    .send-row{
+      display:flex;
+      justify-content:flex-end;
+      margin-top:8px;
+    }
 
     .empty{height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px}
 
@@ -137,9 +166,17 @@
             </div>
           </div>
           <div id="msgList" class="msg-list"></div>
+
           <div class="input">
+            <div class="toolbar">
+              <button id="fileBtn" class="icon-btn" title="添加文件" aria-label="添加文件">📎</button>
+              <button id="emojiBtn" class="icon-btn" title="发送表情" aria-label="发送表情">😊</button>
+              <input id="fileInput" type="file" style="display:none" />
+            </div>
             <textarea id="msgInput" placeholder="请输入消息内容（Enter发送，Shift+Enter换行）"></textarea>
-            <button id="sendBtn" class="btn primary">发送</button>
+            <div class="send-row">
+              <button id="sendBtn" class="btn primary">发送</button>
+            </div>
           </div>
         </div>
       </div>
@@ -330,6 +367,20 @@
       $("sendBtn").addEventListener("click", ()=>sendCurrent().catch(()=>{}));
       $("msgInput").addEventListener("keydown", (e)=>{
         if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendCurrent().catch(()=>{}); }
+      });
+
+      $("fileBtn").addEventListener("click", ()=> $("fileInput").click());
+      $("fileInput").addEventListener("change", (e)=>{
+        const f = e.target.files && e.target.files[0];
+        if(!f) return;
+        const input = $("msgInput");
+        input.value = (input.value ? input.value + "\n" : "") + `[文件] ${f.name}`;
+        e.target.value = "";
+      });
+      $("emojiBtn").addEventListener("click", ()=>{
+        const input = $("msgInput");
+        input.value += "😊";
+        input.focus();
       });
 
       if(!token()){ location.replace("/login.html"); return; }
