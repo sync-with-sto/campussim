@@ -933,7 +933,20 @@
       const LOGIN_STATE_KEY = "campus_login_state_v1";
       const TOKEN_KEY = "campus_token";
       const API_BASE = "/api";
+      const fallbackName =
+        (localStorage.getItem("campus_username") ||
+        localStorage.getItem("username") ||
+        sessionStorage.getItem("campus_username") ||
+        "用户").trim() || "用户";
 
+      let cachedData = null;
+      try {
+        const raw = localStorage.getItem("campus_profile_snapshot_v1");
+        if (raw) {
+          const snap = JSON.parse(raw);
+          cachedData = (snap && typeof snap === "object" && snap.state) ? snap.state : null;
+        }
+      } catch (_) {}
       function getToken(){
         const token = (localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || "").trim();
         if(token){

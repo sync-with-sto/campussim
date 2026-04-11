@@ -155,7 +155,7 @@ function save(db) {
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
   fs.renameSync(tmp, DB);
 }
-const SAVE_SLOTS = new Set(["slot1", "slot2", "slot3", "auto"]);
+const SAVE_SLOTS = new Set(["slot1", "slot2", "slot3", "auto", "0", "1", "2", "3"]);
 
 function ensureUserSaves(db, userId) {
   if (!db.saves[userId] || typeof db.saves[userId] !== "object") {
@@ -165,6 +165,14 @@ function ensureUserSaves(db, userId) {
     if (!(slot in db.saves[userId])) db.saves[userId][slot] = null;
   }
   return db.saves[userId];
+}
+function normalizeSlot(slotRaw) {
+  const s = String(slotRaw || "").trim();
+  if (s === "0" || s === "auto") return "auto";
+  if (s === "1" || s === "slot1") return "slot1";
+  if (s === "2" || s === "slot2") return "slot2";
+  if (s === "3" || s === "slot3") return "slot3";
+  return "";
 }
 function hashScrypt(pass, saltHex) {
   return crypto.scryptSync(pass, Buffer.from(saltHex, "hex"), 64).toString("hex");
@@ -1021,7 +1029,13 @@ app.get("/api/saves", auth, (req, res) => {
   try {
     const db = load();
     const saves = ensureUserSaves(db, req.user.id);
-    res.json({ ok: true, saves });
+    const slots = {
+      slot1: saves.slot1 || null,
+      slot2: saves.slot2 || null,
+      slot3: saves.slot3 || null,
+      auto: saves.auto || null
+    };
+    res.json({ ok: true, slots, saves });
   } catch (e) {
     console.error(e);
     res.status(500).json({ ok: false, error: "SERVER_ERROR" });
@@ -1030,12 +1044,12 @@ app.get("/api/saves", auth, (req, res) => {
 
 app.get("/api/saves/:slot", auth, (req, res) => {
   try {
-    const slot = String(req.params.slot || "").trim();
-    if (!SAVE_SLOTS.has(slot)) return res.status(400).json({ ok: false, error: "INVALID_SLOT" });
+    const slot = normalizeSlot(req.params.slot);
+    if (!slot) return res.status(400).json({ ok: false, error: "INVALID_SLOT" });
 
     const db = load();
     const saves = ensureUserSaves(db, req.user.id);
-    res.json({ ok: true, slot, data: saves[slot] || null });
+    res.json({ ok: true, slot, data: saves[slot] || null, state: saves[slot] ? saves[slot].state || null : null });
   } catch (e) {
     console.error(e);
     res.status(500).json({ ok: false, error: "SERVER_ERROR" });
@@ -1044,20 +1058,39 @@ app.get("/api/saves/:slot", auth, (req, res) => {
 
 app.put("/api/saves/:slot", auth, (req, res) => {
   try {
-    const slot = String(req.params.slot || "").trim();
-    if (!SAVE_SLOTS.has(slot)) return res.status(400).json({ ok: false, error: "INVALID_SLOT" });
+    const slot = normalizeSlot(req.params.slot);
+    if (!slot) return res.status(400).json({ ok: false, error: "INVALID_SLOT" });
 
-    const data = req.body?.data;
-    if (!data || typeof data !== "object" || Array.isArray(data)) {
+    const incomingState = req.body?.state;
+    const incomingData = req.body?.data;
+
+    let stateObj = null;
+    if (incomingState && typeof incomingState === "object" && !Array.isArray(incomingState)) {
+      stateObj = incomingState;
+    } else if (incomingData && typeof incomingData === "object" && !Array.isArray(incomingData)) {
+      stateObj = (incomingData.state && typeof incomingData.state === "object" && !Array.isArray(incomingData.state))
+        ? incomingData.state
+        : incomingData;
+    }
+
+    if (!stateObj) {
       return res.status(400).json({ ok: false, error: "INVALID_SAVE_DATA" });
     }
 
+    const meta = {
+      savedAt: now(),
+      globalWeek: Number(stateObj.globalWeek || 0),
+      term: Number(stateObj.term || 0),
+      weekInTerm: Number(stateObj.weekInTerm || 0),
+      money: Number(stateObj.money || 0)
+    };
+
     const db = load();
     const saves = ensureUserSaves(db, req.user.id);
-    saves[slot] = data;
+    saves[slot] = { meta, state: stateObj };
     save(db);
 
-    res.json({ ok: true, slot });
+    res.json({ ok: true, slot, meta });
   } catch (e) {
     console.error(e);
     res.status(500).json({ ok: false, error: "SERVER_ERROR" });
@@ -1066,8 +1099,8 @@ app.put("/api/saves/:slot", auth, (req, res) => {
 
 app.delete("/api/saves/:slot", auth, (req, res) => {
   try {
-    const slot = String(req.params.slot || "").trim();
-    if (!SAVE_SLOTS.has(slot)) return res.status(400).json({ ok: false, error: "INVALID_SLOT" });
+    const slot = normalizeSlot(req.params.slot);
+    if (!slot) return res.status(400).json({ ok: false, error: "INVALID_SLOT" });
 
     const db = load();
     const saves = ensureUserSaves(db, req.user.id);
