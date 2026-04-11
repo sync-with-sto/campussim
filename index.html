@@ -446,20 +446,25 @@
     .app > section.card:first-child .notice{margin-top:6px;padding:7px 9px;font-size:12px;}
     .app > section.card:first-child .npc{margin:4px 0;}
     .app > section.card:first-child .pill{font-size:12px;padding:2px 8px;}
-    .summary-top-you{
+    .summary-book{
+      line-height:1.9;
+      color:#1f2937;
+      font-size:15px;
+      white-space:pre-wrap;
+    }
+
+    .summary-dropcap{
+      float:left;
       font-size:72px;
-      line-height:1;
+      line-height:.86;
       font-weight:900;
       color:#1d4ed8;
-      text-align:center;
-      letter-spacing:8px;
-      margin:2px 0 12px;
+      margin:2px 12px 0 0;
+      letter-spacing:2px;
     }
-    .summary-content{
-      white-space:pre-wrap;
-      line-height:1.8;
-      color:#1f2937;
-      font-size:14px;
+
+    .summary-text{
+      display:block;
     }
     .summary-close-row{
       margin-top:12px;
@@ -1382,9 +1387,15 @@
 
   function showRunSummaryModal(triggerType){
     $("noticeTitle").textContent = "本局总结";
+    const full = buildRunSummaryText(triggerType || (state.gameEnded ? "manual" : "natural"));
+    const firstChar = "你";
+    const rest = full.startsWith(firstChar) ? full.slice(firstChar.length) : full;
+
     $("noticeContent").innerHTML = `
-      <div class="summary-top-you">你</div>
-      <div class="summary-content">${buildRunSummaryText(triggerType || (state.gameEnded ? "manual" : "natural"))}</div>
+      <div class="summary-book">
+        <span class="summary-dropcap">${firstChar}</span>
+        <span class="summary-text">${rest}</span>
+      </div>
     `;
     $("noticeExtra").innerHTML = `<div class="summary-close-row"><button id="summaryCloseBtn" class="primary">关闭</button></div>`;
     $("noticeModal").style.display = "flex";
