@@ -703,9 +703,7 @@
     gym:{name:"\u64cd\u573a\u5065\u8eab",do(s){chgRandom(s,{vitality:+5,mood:+4,energy:-6});}},
     parttime:{name:"\u6821\u5916\u517c\u804c",do(s){chgRandom(s,{money:+220,energy:-14,study:-1,mood:-1});}},
     dorm_rest:{name:"\u5bbf\u820d\u4f11\u606f",do(s){chgRandom(s,{energy:+18,mood:+6});s.monthFrugalCount++;}},
-    dorm_game:{name:"\u5bbf\u820d\u6e38\u620f",do(s){chgRandom(s,{mood:+10,study:-2,energy:-4});s.monthGameCount++;npcUp(s,"roommateB",3,"\u548c\u5ba4\u53cbB\u5f00\u9ed1\u66f4\u719f\u4e86");
-      const t=todayStr(); if(s.user.dailyGameDoneDate!==t){s.user.dailyGameDoneDate=t;addUserExp(40,"\u6bcf\u65e5\u5b8c\u6210\u4e00\u5c40\u6e38\u620f");}
-    }},
+    dorm_game:{name:"\u5bbf\u820d\u6e38\u620f",do(s){chgRandom(s,{mood:+10,study:-2,energy:-4});s.monthGameCount++;npcUp(s,"roommateB",3,"\u548c\u5ba4\u53cbB\u5f00\u9ed1\u66f4\u719f\u4e86");}},
     socialize:{name:"\u7ea6\u996d\u9001\u793c",do(s){ const giftCost=randInt(50,80); if(s.money<giftCost){log(`\u94b1\u4e0d\u591f\uff08\u9700CNY ${giftCost}\uff09`,"bad");return{failed:true};} s.money-=giftCost; chgRandom(s,{social:+2,mood:+3}); s.monthTakeoutCount++; const p=randFrom(s.npcs); const favorGain=randInt(4,8); p.favor=clamp(p.favor+favorGain,0,100); addUserExp(randInt(20,35),"\u4e0e\u597d\u53cb\u804a\u5929"); return{ok:true,extra:`\u82b1\u8d39CNY ${giftCost}\uff0c${p.name}\u597d\u611f +${favorGain}`};}}
   };
 
@@ -801,6 +799,13 @@
   }
 
   function todayStr(){const d=new Date();const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;}
+  function markDailyRunDone(reason){
+    const t=todayStr();
+    if(state.user.dailyGameDoneDate===t) return false;
+    state.user.dailyGameDoneDate=t;
+    addUserExp(40, reason || "\u6bcf\u65e5\u5b8c\u6210\u4e00\u5c40");
+    return true;
+  }
   function levelNeed(lv){return 1200 + (lv-1)*450;}
   const ACH_LEVEL_NAMES = ["\u672a\u89e3\u9501","\u9752\u94dc","\u767d\u94f6","\u9ec4\u91d1","\u94bb\u77f3","\u94c2\u91d1"];
   const ACH_LEVEL_TRIGGER_REQ = [1,3,6,10,15];
@@ -1405,7 +1410,10 @@
     const didMonthlySettlement = state.weekInMonth===4;
     if(didMonthlySettlement)monthlySettlement(); else state.weekInMonth++;
     state.globalWeek++;
-    if(state.globalWeek>=state.maxGlobalWeek) finalizeRunEnding("natural");
+    if(state.globalWeek>=state.maxGlobalWeek){
+      finalizeRunEnding("natural");
+      markDailyRunDone("\u6bcf\u65e5\u5b8c\u6210\u4e00\u5c40\uff08\u81ea\u7136\u901a\u5173\uff09");
+    }
     if(state.weekInTerm===20){if(state.term===1){state.term=2;state.weekInTerm=1;log("===== \u8fdb\u5165\u7b2c2\u5b66\u671f =====","muted");}else state.weekInTerm=20;} else state.weekInTerm++;
     log(`---- \u8fdb\u5165\u7b2c${state.term}\u5b66\u671f \u7b2c${state.weekInTerm}\u5468 ----`,"muted");
     unlockAchievement("week_planner","\u5b8c\u6210\u6bcf\u5468\u7ed3\u7b97");
@@ -1424,6 +1432,7 @@
       state.globalWeek=state.maxGlobalWeek;
       state.gameEnded=true;
       finalizeRunEnding("manual");
+      markDailyRunDone("\u6bcf\u65e5\u5b8c\u6210\u4e00\u5c40\uff08\u624b\u52a8\u7ed3\u675f\uff09");
       clearAllSavesForVoidRun();
       log("\u3010\u7ed3\u675f\u6e38\u620f\u3011\u5f53\u524d\u8fd9\u4e00\u5c40\u5df2\u7acb\u5373\u7ed3\u675f\uff0c\u4e14\u5df2\u4f5c\u5e9f\u3002","warnc");
       if(!getPromptPrefs().skipEndGameDoneNotice){
