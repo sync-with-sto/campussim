@@ -1749,15 +1749,29 @@
   }
 
   function showNotice(title,content,extraHtml="",onOk){
-    $("noticeTitle").textContent=title||"提醒";
-    $("noticeContent").textContent=content||"";
-    $("noticeExtra").innerHTML=extraHtml||"";
-    $("noticeModal").style.display="flex";
+    $("noticeTitle").textContent = title || "提醒";
+    $("noticeContent").textContent = content || "";
+    $("noticeExtra").innerHTML = extraHtml || "";
+
+    const okBtn = $("noticeOkBtn");
+    okBtn.style.display = "";
+    okBtn.textContent = "我知道了";
+    okBtn.className = "primary";
+
+    $("noticeModal").style.display = "flex";
     syncModalOpenState();
-    $("noticeOkBtn").onclick=()=>{
-      $("noticeModal").style.display="none";
+
+    okBtn.onclick = () => {
+      $("noticeModal").style.display = "none";
       syncModalOpenState();
-      if(typeof onOk==="function")onOk();
+
+      $("noticeExtra").innerHTML = "";
+      $("noticeContent").textContent = "";
+      okBtn.style.display = "";
+      okBtn.textContent = "我知道了";
+      okBtn.className = "primary";
+
+      if(typeof onOk === "function") onOk();
     };
   }
 
