@@ -377,7 +377,7 @@
     }
 
     .modal-card{
-        width:min(94vw,720px);
+        width:min(86vw,560px);
         background:#fff;
         border-radius:14px;
         border:2px solid #dbeafe;
@@ -447,23 +447,30 @@
     .app > section.card:first-child .npc{margin:4px 0;}
     .app > section.card:first-child .pill{font-size:12px;padding:2px 8px;}
     .summary-book{
-      line-height:1.9;
+      max-width: 460px;
+      margin: 0 auto;          /* 内容区域居中 */
+      text-align: left;
+      line-height: 1.9;
       color:#1f2937;
       font-size:15px;
-      white-space:pre-wrap;
     }
-
+    .summary-book::after{
+      content:"";
+      display:block;
+      clear:both;
+    }
     .summary-dropcap{
       float:left;
       font-size:72px;
-      line-height:.86;
+      line-height:.9;
       font-weight:900;
       color:#1d4ed8;
-      margin:2px 12px 0 0;
-      letter-spacing:2px;
+      margin:2px 10px 0 0;
+      letter-spacing:1px;
     }
 
     .summary-text{
+      white-space:pre-wrap;
       display:block;
     }
     .summary-close-row{
@@ -641,7 +648,7 @@
 </div>
 
 <div id="eventModal" class="modal"><div class="modal-card"><div class="modal-title">⚠️ 突发事件</div><div id="eventQuestion" style="margin-bottom:10px;line-height:1.7;"></div><div id="eventChoices" class="event-choices"></div><div style="margin-top:8px;font-size:12px;color:#6b7280;">请先做出选择后再继续</div></div></div>
-<div id="noticeModal" class="modal"><div class="modal-card"><div id="noticeTitle" class="modal-title">提醒</div><div id="noticeContent" style="line-height:1.7;white-space:pre-wrap;"></div><div id="noticeExtra" style="margin-top:10px;"></div><div style="margin-top:12px;display:flex;justify-content:flex-end;"><button id="noticeOkBtn" class="primary">我知道了</button></div></div></div>
+<div id="noticeModal" class="modal"><div class="modal-card"><div id="noticeTitle" class="modal-title">提醒</div><div id="noticeContent"></div><div id="noticeExtra" style="margin-top:10px;"></div><div style="margin-top:12px;display:flex;justify-content:flex-end;"><button id="noticeOkBtn" class="primary">我知道了</button></div></div></div>
 <div id="saveModal" class="modal">
   <div class="modal-card" style="width:min(92vw,560px);">
     <div class="row" style="margin-bottom:8px;">
@@ -1370,19 +1377,17 @@
 
     const npcLines = (state.npcs||[]).map(n=>`${n.name}：好感 ${Number(n.favor||0)}`).join("\n");
 
-    return `${triggerType==="manual"?"你主动结束了本局。":"你完成了本局。"}
-
-    【行动总结】
-    ${actionLines}
-
-    【考试总结】
-    ${examLines}
-
-    【NPC好感】
-    ${npcLines || "暂无"}
-
-    【健康情况】
-    生病次数：${Number(rs.sickCount||0)} 次`;
+    return (
+      `${triggerType==="manual"?"你主动结束了本局。":"你完成了本局。"}\n\n` +
+      `【行动总结】\n` +
+      `${actionLines}\n\n` +
+      `【考试总结】\n` +
+      `${examLines}\n\n` +
+      `【NPC好感】\n` +
+      `${npcLines || "暂无"}\n\n` +
+      `【健康情况】\n` +
+      `生病次数：${Number(rs.sickCount||0)} 次`
+    );
   }
 
   function showRunSummaryModal(triggerType){
