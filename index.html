@@ -661,7 +661,7 @@
       <div class="save-item"><div class="save-top"><strong>手动槽 3</strong><span id="meta_slot3" class="save-time">空</span></div><div class="save-actions"><button data-save="slot3">💾 存到槽3</button><button data-load="slot3">📂 读槽3</button><button data-del="slot3" class="warn">🗑️ 删槽3</button></div></div>
       <div class="save-item" style="background:#f8fafc"><div class="save-top"><strong>自动槽（每周结束自动保存）</strong><span id="meta_auto" class="save-time">空</span></div><div class="save-actions"><button data-load="auto">📂 读取自动槽</button><button data-del="auto" class="warn">🗑️ 清空自动槽</button></div></div>
     </div>
-    <div class="small mono" style="margin-top:8px;">存档保存在 localStorage（当前浏览器本地）。</div>
+    <div class="small mono" style="margin-top:8px;">存档保存在云端（绑定当前账号）。</div>
     <div class="footer" style="margin-top:8px"><button id="exportBtn">📤 导出存档(JSON文件)</button><button id="importBtn">📥 导入存档(JSON文件)</button></div>
   </div>
 </div>
@@ -1044,7 +1044,30 @@
     if(!res.ok) throw new Error(data.error || ("HTTP_" + res.status));
     return data;
   }
+  // ===== 云存档 =====
+  let cloudSlotsCache = null;
 
+  function slotToNumber(slot){
+    if(slot === "slot1") return 1;
+    if(slot === "slot2") return 2;
+    if(slot === "slot3") return 3;
+    if(slot === "auto") return 0;
+    return -1;
+  }
+  function slotMetaText(meta){
+    if(!meta) return "空";
+    const d = meta.savedAt ? new Date(meta.savedAt) : null;
+    const p=n=>String(n).padStart(2,"0");
+    const t = d && !Number.isNaN(d.getTime())
+      ? `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+      : "未知时间";
+    return `${t}｜周${meta.globalWeek||"-"}｜T${meta.term||"-"}-W${meta.weekInTerm||"-"}｜¥${meta.money||0}`;
+  }
+  async function fetchCloudSlots(){
+    const data = await apiCall("/saves");
+    cloudSlotsCache = data.slots || {};
+    return cloudSlotsCache;
+  }
   async function refreshMessageBadge(){
     const dot = $("mailDot");
     if(!dot || !authToken) return;
@@ -1530,7 +1553,7 @@
   function endGameNow(){
     const prefs=getPromptPrefs();
 
-    const doEnd = ()=>{
+    const doEnd = async ()=>{
       state.pendingEvent=null;
       if($("eventModal"))$("eventModal").style.display="none";
       state.ap=0;
@@ -1538,7 +1561,7 @@
       state.gameEnded=true;
       finalizeRunEnding("manual");
       markDailyRunDone("\u6bcf\u65e5\u5b8c\u6210\u4e00\u5c40\uff08\u624b\u52a8\u7ed3\u675f\uff09");
-      clearAllSavesForVoidRun();
+      await clearAllSavesForVoidRun();
       log("\u3010\u7ed3\u675f\u6e38\u620f\u3011\u5f53\u524d\u8fd9\u4e00\u5c40\u5df2\u7acb\u5373\u7ed3\u675f\uff0c\u4e14\u5df2\u4f5c\u5e9f\u3002","warnc");
       render();
       showRunSummaryModal("manual");
@@ -1546,7 +1569,7 @@
     };
 
     if(prefs.skipEndGameConfirm){
-      doEnd();
+      doEnd().catch(()=>{});
       return;
     }
 
@@ -1576,7 +1599,7 @@
       $("noticeModal").style.display = "none";
       syncModalOpenState();
       cleanup();
-      doEnd();
+      doEnd().catch(()=>{});
     };
   }
 
@@ -1584,50 +1607,76 @@
 
   function nowStr(){const d=new Date();const p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
   function makeSnapshot(){return{meta:{time:nowStr(),week:state.globalWeek,term:state.term,weekInTerm:state.weekInTerm,money:state.money,ver:"v43-file"},data:JSON.parse(JSON.stringify(state))};}
-  function writeSlot(slot){localStorage.setItem(SLOT_KEYS[slot],JSON.stringify(makeSnapshot()));log(`💾 已保存到 ${slot.toUpperCase()}。`,"good");refreshSaveMetaUI();render();}
-  function readSlot(slot){
-    const raw=localStorage.getItem(SLOT_KEYS[slot]);
-    if(!raw){
-      log(`\u69fd\u4f4d ${slot.toUpperCase()} \u4e3a\u7a7a\u3002`,"warnc");
-      return render();
+  async function writeSlot(slot){
+    const n = slotToNumber(slot);
+    if(n < 0) return;
+    await apiCall(`/saves/${n}`, {
+      method: "PUT",
+      body: JSON.stringify({ state: JSON.parse(JSON.stringify(state)) })
+    });
+    log(`💾 已保存到 ${slot.toUpperCase()}（云端）`,"good");
+    await refreshSaveMetaUI();
+    render();
+  }
+
+  async function readSlot(slot){
+    const slots = cloudSlotsCache || await fetchCloudSlots();
+    const one = slots[slot];
+    if(!one || !one.state){
+      log(`槽位 ${slot.toUpperCase()} 为空。`,"warnc");
+      render();
+      return;
     }
 
     const keepPrefs = JSON.parse(JSON.stringify((state.user && state.user.promptPrefs) || {}));
-    try{
-      const pkg=JSON.parse(raw);
-      if(!pkg||!pkg.data)throw new Error("bad save");
-      Object.keys(state).forEach(k=>delete state[k]);
-      Object.assign(state,pkg.data);
-      if(!state.eventCooldown)state.eventCooldown={};
-      if(!("lastRandomEventId" in state))state.lastRandomEventId=null;
-      if(!state.exam1WeekNoticeShown)state.exam1WeekNoticeShown={"1_mid":false,"1_final":false,"2_mid":false,"2_final":false};
-      if(!state.examThisWeekNoticeShown)state.examThisWeekNoticeShown={"1_mid":false,"1_final":false,"2_mid":false,"2_final":false};
-      if(!state.user)state.user={exp:0,level:0,achievements:0,endings:0,friends:0,dailySignedDate:"",dailyGameDoneDate:"",achTriggerCount:0,promptPrefs:{skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false}};
-      if(!state.user.promptPrefs||typeof state.user.promptPrefs!=="object"||Array.isArray(state.user.promptPrefs))state.user.promptPrefs={skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false};
-      state.user.promptPrefs=Object.assign({skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false}, state.user.promptPrefs||{}, keepPrefs||{});
-      state.noAp2Reminder=!!state.user.promptPrefs.skipAp2;
-      ensureStateShape();
-      if(state.pendingEvent)showEventModal(state.pendingEvent);
-      log(`\u5df2\u8bfb\u53d6 ${slot.toUpperCase()}\uff08${pkg.meta?.time||"\u672a\u77e5\u65f6\u95f4"}\uff09\u3002`,"good");
-    }catch(e){
-      log(`\u8bfb\u53d6 ${slot.toUpperCase()} \u5931\u8d25\uff1a\u5b58\u6863\u635f\u574f\u3002`,"bad");
-    }
-    refreshSaveMetaUI();
+    Object.keys(state).forEach(k=>delete state[k]);
+    Object.assign(state, JSON.parse(JSON.stringify(one.state)));
+
+    ensureStateShape();
+    state.user.promptPrefs = Object.assign(
+      {skipAp2:false,skipResetConfirm:false,skipEndGameConfirm:false,skipEndGameDoneNotice:false},
+      state.user.promptPrefs || {},
+      keepPrefs || {}
+    );
+    state.noAp2Reminder = !!state.user.promptPrefs.skipAp2;
+
+    if(state.pendingEvent) showEventModal(state.pendingEvent);
+    log(`已读取 ${slot.toUpperCase()}（云端）`,"good");
+    await refreshSaveMetaUI();
     render();
   }
-  function deleteSlot(slot){localStorage.removeItem(SLOT_KEYS[slot]);log(`🗑️ 已清空 ${slot.toUpperCase()}。`,"muted");refreshSaveMetaUI();render();}
-  function clearAllSavesForVoidRun(){
-    try{
-      ["slot1","slot2","slot3","auto"].forEach(slot=>{
-        const key=SLOT_KEYS[slot];
-        if(key) localStorage.removeItem(key);
-      });
-      refreshSaveMetaUI();
-    }catch(_){}
+
+  async function deleteSlot(slot){
+    const n = slotToNumber(slot);
+    if(n < 0) return;
+    await apiCall(`/saves/${n}`, { method: "DELETE" });
+    log(`🗑️ 已清空 ${slot.toUpperCase()}（云端）`,"muted");
+    await refreshSaveMetaUI();
+    render();
   }
-  function autoSave(){localStorage.setItem(SLOT_KEYS.auto,JSON.stringify(makeSnapshot()));log("💾 [自动存档] 本周结束已保存。","muted");refreshSaveMetaUI();}
-  function getSlotMeta(slot){const raw=localStorage.getItem(SLOT_KEYS[slot]);if(!raw)return null;try{const pkg=JSON.parse(raw);return pkg?.meta||null;}catch(_){return null;}}
-  function refreshSaveMetaUI(){["slot1","slot2","slot3","auto"].forEach(slot=>{const el=$("meta_"+slot);if(!el)return;const m=getSlotMeta(slot);el.textContent=m?`${m.time}｜周${m.week}｜T${m.term}-W${m.weekInTerm}｜¥${m.money}`:"空";});}
+
+  async function autoSave(){
+    await apiCall("/saves/0", {
+      method: "PUT",
+      body: JSON.stringify({ state: JSON.parse(JSON.stringify(state)) })
+    });
+    log("💾 [自动存档] 本周结束已保存（云端）","muted");
+    await refreshSaveMetaUI();
+  }
+
+  function getSlotMeta(slot){
+    const one = (cloudSlotsCache || {})[slot];
+    return one ? one.meta : null;
+  }
+
+  async function refreshSaveMetaUI(){
+    try{ await fetchCloudSlots(); }catch(_){}
+    ["slot1","slot2","slot3","auto"].forEach(slot=>{
+      const el = $("meta_"+slot);
+      if(!el) return;
+      el.textContent = slotMetaText(getSlotMeta(slot));
+    });
+  }
   function exportAllSaves(){const bundle={exportedAt:nowStr(),slots:{slot1:localStorage.getItem(SLOT_KEYS.slot1),slot2:localStorage.getItem(SLOT_KEYS.slot2),slot3:localStorage.getItem(SLOT_KEYS.slot3),auto:localStorage.getItem(SLOT_KEYS.auto)}};const text=JSON.stringify(bundle,null,2);const blob=new Blob([text],{type:"application/json;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");const stamp=nowStr().replace(/[:\s]/g,"-");a.href=url;a.download=`campus-save-${stamp}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);log("📤 已导出存档文件。","good");render();}
   function importAllSaves(){const input=$("importFileInput");if(!input)return;input.value="";input.click();}
   function doSickAction(actionObj){log("【DEBUFF】收益减半。","debuff-log");const snap=snapshot();const r=actionObj.do(state);halfDelta(snap,state,["study","social","vitality","wisdom","money","mood","energy"]);return r;}
@@ -1810,9 +1859,22 @@
     $("viewSummaryBtn").addEventListener("click", ()=>showRunSummaryModal(state.gameEnded ? "manual" : "natural"));
   }
   if($("endGameBtn"))$("endGameBtn").addEventListener("click",endGameNow);
-  document.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>writeSlot(b.dataset.save)));
-  document.querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>readSlot(b.dataset.load)));
-  document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{if(confirm(`确认清空 ${b.dataset.del.toUpperCase()} ?`))deleteSlot(b.dataset.del);}));
+  document.querySelectorAll("[data-save]").forEach(b=>{
+    b.addEventListener("click", async ()=>{
+      try{ await writeSlot(b.dataset.save); }catch(e){ alert("保存失败：" + (e.message||"未知错误")); }
+    });
+  });
+  document.querySelectorAll("[data-load]").forEach(b=>{
+    b.addEventListener("click", async ()=>{
+      try{ await readSlot(b.dataset.load); }catch(e){ alert("读取失败：" + (e.message||"未知错误")); }
+    });
+  });
+  document.querySelectorAll("[data-del]").forEach(b=>{
+    b.addEventListener("click", async ()=>{
+      if(!confirm(`确认清空 ${b.dataset.del.toUpperCase()} ?`)) return;
+      try{ await deleteSlot(b.dataset.del); }catch(e){ alert("删除失败：" + (e.message||"未知错误")); }
+    });
+  });
   $("exportBtn").addEventListener("click",exportAllSaves);
   $("importBtn").addEventListener("click",importAllSaves);
   $("importFileInput").addEventListener("change",async(e)=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{const txt=await file.text();const bundle=JSON.parse(txt);if(!bundle||!bundle.slots)throw new Error("bad format");["slot1","slot2","slot3","auto"].forEach(s=>{if(bundle.slots[s])localStorage.setItem(SLOT_KEYS[s],bundle.slots[s]);});log(`📥 导入完成：${file.name}`,"good");refreshSaveMetaUI();render();}catch(err){log("导入失败：文件不是有效存档JSON。","bad");render();}});
@@ -2203,7 +2265,16 @@
       addUserExp(60,"每日签到");
     }
   }
-
+  async function clearAllSavesForVoidRun(){
+    // 手动槽1/2/3 + 自动槽0
+    await Promise.allSettled([
+      apiCall("/saves/1", { method: "DELETE" }),
+      apiCall("/saves/2", { method: "DELETE" }),
+      apiCall("/saves/3", { method: "DELETE" }),
+      apiCall("/saves/0", { method: "DELETE" })
+    ]);
+    await refreshSaveMetaUI();
+  }
   async function bootstrap(){
     const ok = await loadCloudState();
     if(!ok) return;
