@@ -1199,7 +1199,13 @@ app.post("/api/npc-chat/roommateB/messages", auth, async (req, res) => {
       + "规则：1) 尽量简短，优先60字内；2) 不要编造系统功能；3) 不要输出危险内容。"
       + ` 玩家状态：学业${Number(st.study || 0)}，社交${Number(st.social || 0)}，体质${Number(st.vitality || 0)}，心态${Number(st.mood || 0)}，金钱${Number(st.money || 0)}。`;
 
-    const reply = await callResponses(systemPrompt, history.slice(-10), text);
+    let reply = "";
+    try {
+      reply = await callResponses(systemPrompt, history.slice(-10), text);
+    } catch (err) {
+      console.error("LLM_CALL_FAIL:", err?.response?.status, err?.response?.data || err.message || err);
+      reply = "我这边网络波动了下，但我在！你刚刚说得挺有意思，继续聊～";
+    }
 
     const userMsg = {
       id: "ncm_" + crypto.randomBytes(8).toString("hex"),
