@@ -1134,21 +1134,20 @@ async function callResponses(systemPrompt, history, userText) {
 
   if (!base || !key) throw new Error("LLM_NOT_CONFIGURED");
 
-  // 按 Responses API 格式构造 input
-  const input = [
-    { role: "system", content: [{ type: "input_text", text: systemPrompt }] },
+  const messages = [
+    { role: "system", content: systemPrompt },
     ...history.map((m) => ({
       role: m.role === "npc" ? "assistant" : "user",
-      content: [{ type: "input_text", text: String(m.text || "") }]
+      content: String(m.text || "")
     })),
-    { role: "user", content: [{ type: "input_text", text: userText }] }
+    { role: "user", content: userText }
   ];
 
   const resp = await axios.post(
-    `${base}/responses`,
+    `${base}/chat/completions`,
     {
       model,
-      input,
+      messages,
       temperature: 0.9
     },
     {
@@ -1160,15 +1159,7 @@ async function callResponses(systemPrompt, history, userText) {
     }
   );
 
-  // 兼容网关返回
-  const text =
-    String(resp?.data?.output_text || "").trim() ||
-    String(
-      (((resp?.data?.output || [])[0] || {}).content || [])
-        .map((c) => c && c.text ? c.text : "")
-        .join("")
-    ).trim();
-
+  const text = String(resp?.data?.choices?.[0]?.message?.content || "").trim();
   return text;
 }
 
