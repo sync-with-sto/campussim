@@ -1234,4 +1234,179 @@ app.post("/api/npc-chat/roommateB/messages", auth, async (req, res) => {
     res.status(500).json({ ok: false, error: "NPC_CHAT_FAILED" });
   }
 });
+// ===== 账号完整备份（导出/导入）=====
+app.get("/api/backup/export", auth, (req, res) => {
+  try {
+    const db = load();
+    const uid = req.user.id;
+    const saves = ensureUserSaves(db, uid);
+
+    const friendIds = new Set(getFriendIds(db, uid));
+
+    const backup = {
+      version: "campus-backup-v1",
+      exportedAt: now(),
+      app: "campus-simulator",
+      user: {
+        id: req.user.id,
+        username: req.user.username || "",
+        email: req.user.email || ""
+      },
+      // 当前游戏进行中的state（/api/state）
+      state: db.states[uid] || null,
+      // 4个云存档槽
+      saves: {
+        slot1: saves.slot1 || null,
+        slot2: saves.slot2 || null,
+        slot3: saves.slot3 || null,
+        auto: saves.auto || null
+      },
+      // 可选：社交和聊天（仅当前用户相关）
+      social: {
+        friendships: db.friendships.filter(f => f.a === uid || f.b === uid),
+        friendRequests: db.friendRequests.filter(r => r.fromUserId === uid || r.toUserId === uid),
+        chatMessages: db.chatMessages.filter(m => m.fromUserId === uid || m.toUserId === uid),
+      },
+      // 可选：NPC聊天
+      npcChats: (db.npcChats && db.npcChats[uid]) ? db.npcChats[uid] : {}
+    };
+
+    res.json({ ok: true, backup });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+
+app.post("/api/backup/import", auth, (req, res) => {
+  try {
+    const payload = req.body || {};
+    const backup = payload.backup || payload; // 兼容直接传backup对象
+    const rawSize = Buffer.byteLength(JSON.stringify(backup || {}), "utf8");
+    if (rawSize > 2 * 1024 * 1024) {
+      return res.status(400).json({ ok: false, error: "BACKUP_TOO_LARGE" });
+    }
+    if (!backup || typeof backup !== "object" || Array.isArray(backup)) {
+      return res.status(400).json({ ok: false, error: "INVALID_BACKUP" });
+    }
+
+    const db = load();
+    const uid = req.user.id;
+    const saves = ensureUserSaves(db, uid);
+
+    // 1) 导入当前state
+    if (backup.state && backup.state.state && typeof backup.state.state === "object" && !Array.isArray(backup.state.state)) {
+      db.states[uid] = {
+        state: backup.state.state,
+        updatedAt: now()
+      };
+    }
+
+    // 2) 导入4个存档槽
+    const bs = backup.saves || {};
+    ["slot1", "slot2", "slot3", "auto"].forEach(slot => {
+      const row = bs[slot];
+      if (row === null) {
+        saves[slot] = null;
+        return;
+      }
+      if (row && typeof row === "object" && row.state && typeof row.state === "object" && !Array.isArray(row.state)) {
+        saves[slot] = {
+          meta: Object.assign({
+            savedAt: now(),
+            globalWeek: Number(row.state.globalWeek || 0),
+            term: Number(row.state.term || 0),
+            weekInTerm: Number(row.state.weekInTerm || 0),
+            money: Number(row.state.money || 0)
+          }, (row.meta && typeof row.meta === "object") ? row.meta : {}),
+          state: row.state
+        };
+      }
+    });
+
+    // 3) 可选导入NPC聊天（只覆盖自己的）
+    if (backup.npcChats && typeof backup.npcChats === "object" && !Array.isArray(backup.npcChats)) {
+      ensureNpcChats(db);
+      db.npcChats[uid] = backup.npcChats;
+    }
+
+    // 4) 可选导入社交数据（只导入与自己有关）
+    //    为防止污染，这里采用“替换自己相关记录”的方式
+    if (backup.social && typeof backup.social === "object") {
+      // friendships
+      if (Array.isArray(backup.social.friendships)) {
+        db.friendships = db.friendships.filter(f => !(f.a === uid || f.b === uid));
+        for (const f of backup.social.friendships) {
+          const a = String((f && f.a) || "").trim();
+          const b = String((f && f.b) || "").trim();
+          if (!a || !b || a === b) continue;
+          if (a !== uid && b !== uid) continue;
+          if (!userById(db, a) || !userById(db, b)) continue;
+          const x = a < b ? a : b;
+          const y = a < b ? b : a;
+          if (!db.friendships.some(z => z.a === x && z.b === y)) {
+            db.friendships.push({
+              id: String((f && f.id) || ("f_" + crypto.randomBytes(10).toString("hex"))),
+              a: x,
+              b: y,
+              createdAt: String((f && f.createdAt) || now())
+            });
+          }
+        }
+      }
+
+      // friendRequests
+      if (Array.isArray(backup.social.friendRequests)) {
+        db.friendRequests = db.friendRequests.filter(r => !(r.fromUserId === uid || r.toUserId === uid));
+        for (const r of backup.social.friendRequests) {
+          const fromUserId = String((r && r.fromUserId) || "").trim();
+          const toUserId = String((r && r.toUserId) || "").trim();
+          if (!fromUserId || !toUserId || fromUserId === toUserId) continue;
+          if (fromUserId !== uid && toUserId !== uid) continue;
+          if (!userById(db, fromUserId) || !userById(db, toUserId)) continue;
+          db.friendRequests.push({
+            id: String((r && r.id) || ("fr_" + crypto.randomBytes(10).toString("hex"))),
+            fromUserId,
+            toUserId,
+            message: String((r && r.message) || "").slice(0, 200),
+            status: String((r && r.status) || "PENDING"),
+            createdAt: String((r && r.createdAt) || now()),
+            updatedAt: String((r && r.updatedAt) || now()),
+            resolvedAt: String((r && r.resolvedAt) || ""),
+            resolvedBy: String((r && r.resolvedBy) || "")
+          });
+        }
+      }
+
+      // chatMessages
+      if (Array.isArray(backup.social.chatMessages)) {
+        db.chatMessages = db.chatMessages.filter(m => !(m.fromUserId === uid || m.toUserId === uid));
+        for (const m of backup.social.chatMessages) {
+          const fromUserId = String((m && m.fromUserId) || "").trim();
+          const toUserId = String((m && m.toUserId) || "").trim();
+          const text = String((m && m.text) || "").trim();
+          if (!fromUserId || !toUserId || !text || fromUserId === toUserId) continue;
+          if (fromUserId !== uid && toUserId !== uid) continue;
+          if (!userById(db, fromUserId) || !userById(db, toUserId)) continue;
+          db.chatMessages.push({
+            id: String((m && m.id) || ("cm_" + crypto.randomBytes(10).toString("hex"))),
+            fromUserId,
+            toUserId,
+            text: text.slice(0, 500),
+            createdAt: String((m && m.createdAt) || now()),
+            readBy: Array.isArray(m && m.readBy) ? m.readBy.map(x => String(x || "")) : [fromUserId]
+          });
+        }
+      }
+    }
+
+    normalizeSocial(db);
+    save(db);
+
+    res.json({ ok: true });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
 app.listen(PORT, "127.0.0.1", () => console.log("campussim backend on " + PORT));

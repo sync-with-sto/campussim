@@ -1697,7 +1697,32 @@
       el.textContent = slotMetaText(getSlotMeta(slot));
     });
   }
-  function exportAllSaves(){const bundle={exportedAt:nowStr(),slots:{slot1:localStorage.getItem(SLOT_KEYS.slot1),slot2:localStorage.getItem(SLOT_KEYS.slot2),slot3:localStorage.getItem(SLOT_KEYS.slot3),auto:localStorage.getItem(SLOT_KEYS.auto)}};const text=JSON.stringify(bundle,null,2);const blob=new Blob([text],{type:"application/json;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");const stamp=nowStr().replace(/[:\s]/g,"-");a.href=url;a.download=`campus-save-${stamp}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);log("📤 已导出存档文件。","good");render();}
+  async function exportAllSaves(){
+    try{
+      const payload = await apiCall("/backup/export");
+      const backup = payload && payload.backup ? payload.backup : null;
+      if(!backup) throw new Error("EMPTY_BACKUP");
+
+      const text = JSON.stringify(backup, null, 2);
+      const blob = new Blob([text], { type:"application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      const stamp = nowStr().replace(/[:\s]/g,"-");
+      a.href = url;
+      a.download = `campus-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      log("📤 已导出完整备份（当前进度+存档槽）", "good");
+      render();
+    }catch(err){
+      log("导出失败：" + (err.message || "未知错误"), "bad");
+      render();
+    }
+  }
   function importAllSaves(){const input=$("importFileInput");if(!input)return;input.value="";input.click();}
   function doSickAction(actionObj){log("【DEBUFF】收益减半。","debuff-log");const snap=snapshot();const r=actionObj.do(state);halfDelta(snap,state,["study","social","vitality","wisdom","money","mood","energy"]);return r;}
   function getEventTriggerChance(){
@@ -1898,8 +1923,46 @@
   });
   $("exportBtn").addEventListener("click",exportAllSaves);
   $("importBtn").addEventListener("click",importAllSaves);
-  $("importFileInput").addEventListener("change",async(e)=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{const txt=await file.text();const bundle=JSON.parse(txt);if(!bundle||!bundle.slots)throw new Error("bad format");["slot1","slot2","slot3","auto"].forEach(s=>{if(bundle.slots[s])localStorage.setItem(SLOT_KEYS[s],bundle.slots[s]);});log(`📥 导入完成：${file.name}`,"good");refreshSaveMetaUI();render();}catch(err){log("导入失败：文件不是有效存档JSON。","bad");render();}});
+  $("importFileInput").addEventListener("change", async (e)=>{
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
 
+    try{
+      const txt = await file.text();
+      const backup = JSON.parse(txt);
+      if(!backup || typeof backup !== "object") throw new Error("bad format");
+
+      // 1) 导入到云端
+      await apiCall("/backup/import", {
+        method: "POST",
+        body: JSON.stringify({ backup })
+      });
+
+      // 2) 重新拉取云端state并应用到当前页面
+      const cloud = await apiCall("/state");
+      if(cloud && cloud.state){
+        applyRemoteState(cloud.state);
+      }
+
+      // 3) 立刻把当前state再写回一次，确保 /state 与页面一致
+      await apiCall("/state", {
+        method: "PUT",
+        body: JSON.stringify({ state })
+      });
+
+      // 4) 刷新槽位缓存与UI
+      cloudSlotsCache = null;
+      await refreshSaveMetaUI();
+
+      log(`📥 导入完成：${file.name}（已恢复，可继续进度）`, "good");
+      render();
+    }catch(err){
+      log("导入失败：文件不是有效备份JSON。", "bad");
+      render();
+    }finally{
+      e.target.value = "";
+    }
+  });
   $("openSavePanelBtn").addEventListener("click",()=>{
     refreshSaveMetaUI();
     $("saveModal").style.display="flex";
