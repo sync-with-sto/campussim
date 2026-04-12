@@ -3,7 +3,8 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const multer = require("multer");
-
+require("dotenv").config();
+const axios = require("axios");
 const app = express();
 app.set("etag", false);
 app.use(express.json({ limit: "2mb" }));
@@ -57,7 +58,7 @@ function ensure() {
   if (!fs.existsSync(DB)) {
     fs.writeFileSync(
       DB,
-      JSON.stringify({ users: [], sessions: [], states: {}, friendships: [], friendRequests: [], chatMessages: [] }, null, 2)
+      JSON.stringify({ users: [], sessions: [], states: {}, friendships: [], friendRequests: [], chatMessages: [], npcChats: {} }, null, 2)
     );
   }
 }
@@ -1111,6 +1112,129 @@ app.delete("/api/saves/:slot", auth, (req, res) => {
   } catch (e) {
     console.error(e);
     res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+// ===== 单NPC（室友B）聊天：数据结构工具 =====
+function ensureNpcChats(db) {
+  db.npcChats = db.npcChats && typeof db.npcChats === "object" ? db.npcChats : {};
+}
+function getUserNpcChats(db, userId) {
+  ensureNpcChats(db);
+  if (!db.npcChats[userId] || typeof db.npcChats[userId] !== "object") {
+    db.npcChats[userId] = {};
+  }
+  return db.npcChats[userId];
+}
+
+// ===== 调用 Responses API =====
+async function callResponses(systemPrompt, history, userText) {
+  const base = String(process.env.LLM_BASE_URL || "").trim().replace(/\/+$/, "");
+  const key = String(process.env.LLM_API_KEY || "").trim();
+  const model = String(process.env.LLM_MODEL || "gpt-4o-mini").trim();
+
+  if (!base || !key) throw new Error("LLM_NOT_CONFIGURED");
+
+  // 按 Responses API 格式构造 input
+  const input = [
+    { role: "system", content: [{ type: "input_text", text: systemPrompt }] },
+    ...history.map((m) => ({
+      role: m.role === "npc" ? "assistant" : "user",
+      content: [{ type: "input_text", text: String(m.text || "") }]
+    })),
+    { role: "user", content: [{ type: "input_text", text: userText }] }
+  ];
+
+  const resp = await axios.post(
+    `${base}/responses`,
+    {
+      model,
+      input,
+      temperature: 0.9
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json"
+      },
+      timeout: 30000
+    }
+  );
+
+  // 兼容网关返回
+  const text =
+    String(resp?.data?.output_text || "").trim() ||
+    String(
+      (((resp?.data?.output || [])[0] || {}).content || [])
+        .map((c) => c && c.text ? c.text : "")
+        .join("")
+    ).trim();
+
+  return text;
+}
+
+// ===== GET: 读取室友B聊天记录 =====
+app.get("/api/npc-chat/roommateB/messages", auth, (req, res) => {
+  try {
+    const db = load();
+    const userChats = getUserNpcChats(db, req.user.id);
+    const arr = Array.isArray(userChats.roommateB) ? userChats.roommateB : [];
+    res.json({
+      ok: true,
+      npc: { id: "roommateB", name: "室友B（游戏宅）" },
+      messages: arr
+    });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, error: "SERVER_ERROR" });
+  }
+});
+
+// ===== POST: 发消息给室友B并获取AI回复 =====
+app.post("/api/npc-chat/roommateB/messages", auth, async (req, res) => {
+  try {
+    const text = String(req.body?.text || "").trim();
+    if (!text) return res.status(400).json({ ok: false, error: "EMPTY_TEXT" });
+
+    const db = load();
+    const stateRow = db.states[req.user.id] || null;
+    const st = stateRow && stateRow.state ? stateRow.state : {};
+
+    const userChats = getUserNpcChats(db, req.user.id);
+    const history = Array.isArray(userChats.roommateB) ? userChats.roommateB : [];
+
+    const systemPrompt =
+      "你是室友B（游戏宅），中国大学男生。语气轻松幽默，偶尔用游戏梗，但不过火。"
+      + "你在校园模拟器里和玩家聊天。"
+      + "规则：1) 尽量简短，优先60字内；2) 不要编造系统功能；3) 不要输出危险内容。"
+      + ` 玩家状态：学业${Number(st.study || 0)}，社交${Number(st.social || 0)}，体质${Number(st.vitality || 0)}，心态${Number(st.mood || 0)}，金钱${Number(st.money || 0)}。`;
+
+    const reply = await callResponses(systemPrompt, history.slice(-10), text);
+
+    const userMsg = {
+      id: "ncm_" + crypto.randomBytes(8).toString("hex"),
+      role: "user",
+      text: text.slice(0, 500),
+      createdAt: now()
+    };
+    const npcMsg = {
+      id: "ncm_" + crypto.randomBytes(8).toString("hex"),
+      role: "npc",
+      text: (reply || "我刚刚卡了一下网，再说一遍？").slice(0, 500),
+      createdAt: now()
+    };
+
+    userChats.roommateB = [...history, userMsg, npcMsg].slice(-100);
+    save(db);
+
+    res.json({
+      ok: true,
+      npc: { id: "roommateB", name: "室友B（游戏宅）" },
+      userMessage: userMsg,
+      npcMessage: npcMsg
+    });
+  } catch (e) {
+    console.error(e?.response?.data || e);
+    res.status(500).json({ ok: false, error: "NPC_CHAT_FAILED" });
   }
 });
 app.listen(PORT, "127.0.0.1", () => console.log("campussim backend on " + PORT));

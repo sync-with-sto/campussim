@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>室友B对话</title>
+  <style>
+    body{font-family:Arial;margin:0;background:#f5f6f8}
+    .wrap{max-width:900px;margin:20px auto;background:#fff;border:1px solid #ddd;border-radius:10px;overflow:hidden}
+    .head{padding:12px 16px;border-bottom:1px solid #eee;display:flex;justify-content:space-between}
+    .list{height:60vh;overflow:auto;padding:12px}
+    .row{margin:8px 0}
+    .me{text-align:right}
+    .bubble{display:inline-block;padding:8px 12px;border-radius:10px;max-width:70%}
+    .me .bubble{background:#e9f2ff}
+    .npc .bubble{background:#f1f5f9}
+    .input{border-top:1px solid #eee;padding:10px}
+    textarea{width:100%;height:80px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <b>室友B（游戏宅）</b>
+      <button id="back">返回游戏</button>
+    </div>
+    <div id="list" class="list"></div>
+    <div class="input">
+      <textarea id="txt" placeholder="说点什么..."></textarea>
+      <button id="send">发送</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const TOKEN_KEY="campus_token";
+  const token=(localStorage.getItem(TOKEN_KEY)||sessionStorage.getItem(TOKEN_KEY)||"").trim();
+  if(!token){ location.replace("/login.html"); return; }
+
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+  async function api(path,opts={}){
+    const headers=Object.assign({},opts.headers||{},{
+      Authorization:"Bearer "+token,
+      "Content-Type":"application/json"
+    });
+    const r=await fetch("/api"+path,Object.assign({},opts,{headers}));
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error||("HTTP_"+r.status));
+    return d;
+  }
+
+  function render(arr){
+    $("list").innerHTML=(arr||[]).map(m=>{
+      const cls = m.role==="user"?"me":"npc";
+      const who = m.role==="user"?"我":"室友B";
+      return `<div class="row ${cls}"><div class="bubble"><b>${who}：</b>${esc(m.text)}</div></div>`;
+    }).join("");
+    $("list").scrollTop=$("list").scrollHeight;
+  }
+
+  async function load(){
+    const d=await api("/npc-chat/roommateB/messages");
+    render(d.messages||[]);
+  }
+
+  async function send(){
+    const v=String($("txt").value||"").trim();
+    if(!v) return;
+    $("txt").value="";
+    await api("/npc-chat/roommateB/messages",{method:"POST",body:JSON.stringify({text:v})});
+    await load();
+  }
+
+  $("send").onclick=()=>send().catch(e=>alert(e.message||"发送失败"));
+  $("txt").addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send().catch(()=>{});}
+  });
+  $("back").onclick=()=>location.href="/index.html";
+
+  load().catch(e=>alert(e.message||"加载失败"));
+})();
+</script>
+</body>
+</html>

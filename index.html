@@ -508,6 +508,7 @@
     </svg>
     <span id="chatDot" class="chat-dot"></span>
   </button>
+  <button id="npcBtn" class="chat-btn" type="button" title="室友对话">🤖</button>
 </div>
 
 <div id="userAnchor" class="user-anchor" aria-hidden="true"></div>
@@ -1957,7 +1958,7 @@
   if(resetBtnInline) resetBtnInline.addEventListener("click", handleResetGame);
   if($("mailBtn")) $("mailBtn").addEventListener("click", ()=>{ location.href=`/message.html?v=${Date.now()}`; });
   if($("chatBtn")) $("chatBtn").addEventListener("click", ()=>{ location.href=`/chat.html?v=${Date.now()}`; });
-
+  if($("npcBtn")) $("npcBtn").addEventListener("click", ()=>{ location.href="/npc-chat.html?v="+Date.now(); });
   $("btnProfile").addEventListener("click",()=>{ saveProfileSnapshot(); location.href=`/profile.html?from=index&v=${Date.now()}`; });
 
   function applyTheme(theme) {
