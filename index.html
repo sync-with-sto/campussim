@@ -108,7 +108,26 @@
       box-shadow: none;   /* 无白边框 */
     }
     .chat-dot.show{ display: block; }
-
+    .npc-btn{
+      position: fixed;
+      right: calc(26vw - 76px);
+      top: 12px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10120;
+      padding: 0;
+      border-radius: 10px;
+      box-shadow: none;
+      font-size: 20px;
+    }
+    .npc-btn:hover{ background: transparent; }
     .user-anchor{
       position:fixed;
       right:26vw;
@@ -508,7 +527,7 @@
     </svg>
     <span id="chatDot" class="chat-dot"></span>
   </button>
-  <button id="npcBtn" class="chat-btn" type="button" title="室友对话">🤖</button>
+  <button id="npcBtn" class="npc-btn" type="button" title="室友对话">🤖</button>
 </div>
 
 <div id="userAnchor" class="user-anchor" aria-hidden="true"></div>
