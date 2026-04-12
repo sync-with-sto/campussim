@@ -1811,6 +1811,9 @@
     syncModalOpenState();
 
     okBtn.onclick = () => {
+      // 先执行回调（此时 checkbox 还在 DOM）
+      if(typeof onOk === "function") onOk();
+
       $("noticeModal").style.display = "none";
       syncModalOpenState();
 
@@ -1819,8 +1822,6 @@
       okBtn.style.display = "";
       okBtn.textContent = "我知道了";
       okBtn.className = "primary";
-
-      if(typeof onOk === "function") onOk();
     };
   }
 
